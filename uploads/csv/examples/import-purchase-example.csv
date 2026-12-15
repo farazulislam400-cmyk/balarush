@@ -1,0 +1,4 @@
+REFERENCE NO / BILL GROUP,PURCHASE DATE,SUPPLIER NAME,PURCHASE STATUS,ITEM CODE OR NAME,QUANTITY,PURCHASE PRICE,ITEM DISCOUNT TYPE,ITEM DISCOUNT,TAX NAME,TAX TYPE,OTHER CHARGES,DISCOUNT ON ALL TYPE,DISCOUNT ON ALL,PAID AMOUNT,PAYMENT TYPE,ACCOUNT NAME,PURCHASE NOTE
+"BILL-DEMO-1001","14-12-2026","Demo Supplier Name","Received","IT020001",2,160000,"Percentage",0,"Tax 0%","Exclusive",500,"Fixed",1000,100000,"CASH","Cash","Sample multi-item bill row 1"
+"BILL-DEMO-1001","14-12-2026","Demo Supplier Name","Received","IT020003",1,155000,"Percentage",0,"Tax 0%","Exclusive","","","","","","","Sample multi-item bill row 2"
+"","14-12-2026","Demo Supplier Name","Received","IT020004",3,155000,"Fixed",500,"Tax 0%","Exclusive",0,"Percentage",0,0,"","","Sample standalone credit bill (Unpaid)"

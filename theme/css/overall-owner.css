@@ -1,0 +1,1199 @@
+/* Scoped stylesheet for Owner Overall Business Report (/pos/reports/overall_report)
+ * Matched to the clean, calm, airy "Owner Profit & Loss" reference UI.
+ * Every rule is strictly scoped under .ovr-page so nothing leaks to other POS pages.
+ */
+
+.content-wrapper:has(.ovr-page) {
+  background: #FBFBFA !important;
+}
+
+.content:has(> .ovr-page) {
+  padding: 0 !important;
+}
+
+.ovr-page {
+  --ovr-bg: #FBFBFA;
+  --ovr-surface: #FFFFFF;
+  --ovr-surface-muted: #F9FAFB;
+  --ovr-tbl-hdr: #F3F4F6;
+  --ovr-border: #E5E7EB;
+  --ovr-grid-border: #D9DDE3;
+  --ovr-input-border: #CBD5E1;
+
+  --ovr-text: #1F2937;
+  --ovr-text-strong: #111827;
+  --ovr-muted: #6B7280;
+
+  --ovr-green: #1F6B57;
+  --ovr-green-hover: #185746;
+  --ovr-beige-bg: #F8F0E0;
+  --ovr-beige-hover: #F2E5CB;
+  --ovr-beige-active: #EAD7B0;
+  --ovr-beige-border: #E4D2AE;
+  --ovr-beige-text: #3B3226;
+
+  --ovr-pos: #15803D;
+  --ovr-pos-bg: #E6F4EA;
+  --ovr-pos-border: #B7DFC2;
+  --ovr-row-pos-bg: #E3EFE6;
+  --ovr-neg: #B91C1C;
+  --ovr-neg-bg: #FDECEC;
+  --ovr-neg-border: #F5C2C2;
+  --ovr-row-neg-bg: #FBE9E9;
+  --ovr-warn: #B45309;
+  --ovr-neutral-bg: #F3F4F6;
+
+  --ovr-radius: 4px;
+  --ovr-font: 'Inter', 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+
+  background: var(--ovr-bg);
+  color: var(--ovr-text);
+  font-family: var(--ovr-font);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.5;
+  padding: 24px;
+  min-height: calc(100vh - 50px);
+  box-sizing: border-box;
+}
+
+.ovr-page *,
+.ovr-page *::before,
+.ovr-page *::after {
+  box-sizing: border-box;
+}
+
+.ovr-page .ovr-container {
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+.ovr-page a:focus-visible,
+.ovr-page button:focus-visible,
+.ovr-page input:focus-visible,
+.ovr-page select:focus-visible {
+  outline: 2px solid var(--ovr-green);
+  outline-offset: 2px;
+}
+
+/* ================================
+ * Phase 1: Header & Preset/Action Row
+ * ================================ */
+.ovr-page .ovr-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.ovr-page .ovr-title-block {
+  flex: 1 1 380px;
+  min-width: 260px;
+}
+
+.ovr-page .ovr-page-title {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--ovr-text);
+}
+
+.ovr-page .ovr-page-sub {
+  margin: 6px 0 0 0;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--ovr-muted);
+}
+
+.ovr-page .ovr-header-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Beige/Cream Presets + CSV + Print, Solid Green Refresh */
+.ovr-page .ovr-btn,
+.ovr-page .ovr-preset-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 44px;
+  padding: 0 16px;
+  font-family: var(--ovr-font);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1;
+  border-radius: var(--ovr-radius);
+  border: 1px solid var(--ovr-beige-border);
+  background: var(--ovr-beige-bg);
+  color: var(--ovr-beige-text);
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.ovr-page .ovr-preset-btn:hover,
+.ovr-page .ovr-btn-beige:hover,
+.ovr-page .ovr-btn-beige:focus {
+  background: var(--ovr-beige-hover);
+  border-color: #D6BF91;
+  color: var(--ovr-beige-text);
+  text-decoration: none;
+}
+
+.ovr-page .ovr-preset-btn.active {
+  background: var(--ovr-beige-active);
+  border-color: #C7AC76;
+  color: #261E14;
+  font-weight: 600;
+}
+
+.ovr-page .ovr-btn-green {
+  background: var(--ovr-green);
+  border-color: var(--ovr-green);
+  color: #FFFFFF;
+  font-weight: 500;
+}
+
+.ovr-page .ovr-btn-green:hover,
+.ovr-page .ovr-btn-green:focus {
+  background: var(--ovr-green-hover);
+  border-color: var(--ovr-green-hover);
+  color: #FFFFFF;
+  text-decoration: none;
+}
+
+.ovr-page .ovr-btn .fa {
+  font-size: 15px;
+}
+
+.ovr-page .ovr-btn-sm {
+  height: 36px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+
+/* ================================
+ * Card Base & Filter Card
+ * ================================ */
+.ovr-page .ovr-card,
+.ovr-page .clean-card {
+  background: var(--ovr-surface);
+  border: 1px solid var(--ovr-border);
+  border-radius: var(--ovr-radius);
+  box-shadow: none;
+  margin-bottom: 24px;
+}
+
+.ovr-page .ovr-filter-card {
+  padding: 20px;
+}
+
+/* 2 clean balanced rows on standard laptops (1280-1560px) so selects NEVER truncate; 1 row on ultra-wide if space allows */
+.ovr-page .ovr-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: end;
+}
+
+@media (min-width: 1600px) {
+  .ovr-page .ovr-filter-grid {
+    grid-template-columns: 165px 165px minmax(210px, 1fr) minmax(290px, 1.35fr) minmax(240px, 1.15fr) auto;
+    gap: 14px;
+  }
+}
+
+.ovr-page .ovr-field {
+  min-width: 0;
+}
+
+.ovr-page .ovr-field label {
+  display: block;
+  margin: 0 0 6px 0;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--ovr-text);
+  line-height: 1.3;
+}
+
+.ovr-page .ovr-control {
+  display: block;
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  font-family: var(--ovr-font);
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--ovr-text-strong);
+  background-color: var(--ovr-surface);
+  border: 1px solid var(--ovr-input-border);
+  border-radius: var(--ovr-radius);
+  box-shadow: none;
+  transition: border-color 150ms ease;
+}
+
+.ovr-page .ovr-control:focus {
+  border-color: var(--ovr-green);
+  outline: none;
+}
+
+.ovr-page .ovr-filter-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ovr-page .ovr-filter-actions .ovr-btn {
+  min-width: 96px;
+}
+
+/* Active Filters row */
+.ovr-page .ovr-active-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--ovr-border);
+  font-size: 14px;
+}
+
+.ovr-page .ovr-af-label {
+  color: var(--ovr-muted);
+  font-weight: 400;
+}
+
+.ovr-page .ovr-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ovr-green);
+  background: var(--ovr-pos-bg);
+  border: 1px solid var(--ovr-pos-border);
+  border-radius: var(--ovr-radius);
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
+
+.ovr-page .ovr-chip:hover {
+  background: #D5ECDC;
+  color: var(--ovr-green);
+  text-decoration: none;
+}
+
+.ovr-page .ovr-clear-all {
+  margin-left: auto;
+  font-size: 14px;
+  color: var(--ovr-muted);
+  text-decoration: underline;
+}
+
+.ovr-page .ovr-clear-all:hover {
+  color: var(--ovr-green);
+}
+
+/* ================================
+ * Phase 2: 8 KPI Cards (4x2 Grid, fixed top border colors)
+ * ================================ */
+.ovr-page .ovr-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.ovr-page .ovr-kpi-card {
+  background: var(--ovr-surface);
+  border: 1px solid var(--ovr-border);
+  border-top-width: 3px;
+  border-top-style: solid;
+  border-radius: var(--ovr-radius);
+  padding: 18px 18px 16px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.ovr-page .ovr-kpi-1 {
+  border-top-color: #1F7A5C;
+}
+
+.ovr-page .ovr-kpi-2 {
+  border-top-color: #14583F;
+}
+
+.ovr-page .ovr-kpi-3 {
+  border-top-color: #B5341C;
+}
+
+.ovr-page .ovr-kpi-4 {
+  border-top-color: #D9A441;
+}
+
+.ovr-page .ovr-kpi-5 {
+  border-top-color: #C99A3B;
+}
+
+.ovr-page .ovr-kpi-6 {
+  border-top-color: #6B7280;
+}
+
+.ovr-page .ovr-kpi-7 {
+  border-top-color: #14583F;
+}
+
+.ovr-page .ovr-kpi-8 {
+  border-top-color: #1F7A5C;
+}
+
+.ovr-page .ovr-kpi-9 {
+  border-top-color: #C99A3B;
+}
+
+.ovr-page .ovr-kpi-10 {
+  border-top-color: #14583F;
+}
+
+.ovr-page .ovr-kpi-11 {
+  border-top-color: #B5341C;
+}
+
+.ovr-page .ovr-kpi-12 {
+  border-top-color: #D9A441;
+}
+
+.ovr-page .ovr-kpi-label {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--ovr-muted);
+  line-height: 1.4;
+  margin-bottom: 10px;
+}
+
+.ovr-page .ovr-kpi-value {
+  font-size: clamp(20px, 1.55vw, 30px);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ovr-text-strong);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 10px;
+  word-break: break-word;
+}
+
+@media (min-width: 1620px) {
+  .ovr-page .ovr-kpi-value {
+    font-size: 32px;
+  }
+}
+
+.ovr-page .ovr-kpi-value.is-final-neg {
+  color: var(--ovr-neg);
+}
+
+.ovr-page .ovr-kpi-meta {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--ovr-muted);
+}
+
+.ovr-page .ovr-kpi-meta-line {
+  display: block;
+}
+
+.ovr-page .ovr-status-pill {
+  display: inline-block;
+  padding: 2px 10px;
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: var(--ovr-radius);
+  border: 1px solid transparent;
+  line-height: 1.4;
+  vertical-align: middle;
+}
+
+.ovr-page .ovr-pill-pos {
+  background: var(--ovr-pos-bg);
+  color: var(--ovr-pos);
+  border-color: var(--ovr-pos-border);
+}
+
+.ovr-page .ovr-pill-neg {
+  background: var(--ovr-neg-bg);
+  color: var(--ovr-neg);
+  border-color: var(--ovr-neg-border);
+}
+
+/* ================================
+ * Phase 2: Two-Column Cards & Ledger Tables
+ * ================================ */
+.ovr-page .ovr-two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 24px;
+  align-items: start;
+  /* Prevents blank empty white card stretching when right card is shorter */
+  margin-bottom: 24px;
+}
+
+.ovr-page .ovr-two-col>* {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ovr-page .ovr-card-body {
+  padding: 22px 24px;
+}
+
+.ovr-page .ovr-card-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.ovr-page .clean-card-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ovr-text);
+}
+
+.ovr-page .clean-card-meta {
+  font-size: 12px;
+  color: var(--ovr-muted);
+}
+
+.ovr-page .ovr-card-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--ovr-text);
+}
+
+.ovr-page .ovr-card-note {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--ovr-muted);
+}
+
+.ovr-page .ovr-card-sub {
+  margin: 4px 0 0 0;
+  font-size: 14px;
+  color: var(--ovr-muted);
+}
+
+/* Full 1px grid bordered tables matching reference */
+.ovr-page .ovr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  background: var(--ovr-surface);
+}
+
+.ovr-page .ovr-table th,
+.ovr-page .ovr-table td {
+  border: 1px solid var(--ovr-grid-border);
+  padding: 11px 14px;
+  vertical-align: middle;
+  color: var(--ovr-text-strong);
+  line-height: 1.45;
+}
+
+.ovr-page .ovr-table th {
+  background: var(--ovr-tbl-hdr);
+  color: var(--ovr-text);
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.ovr-page .ovr-table th.ovr-num,
+.ovr-page .ovr-table td.ovr-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ovr-page .ovr-table tbody tr {
+  min-height: 48px;
+  transition: background-color 150ms ease;
+}
+
+.ovr-page .ovr-table tbody tr:hover td {
+  background: var(--ovr-surface-muted);
+}
+
+.ovr-page .ovr-table tr.ovr-row-subtotal td {
+  font-weight: 500;
+}
+
+.ovr-page .ovr-table tr.ovr-row-result-pos td {
+  background: var(--ovr-row-pos-bg);
+  color: var(--ovr-green);
+  font-weight: 500;
+  font-size: 16px;
+}
+
+.ovr-page .ovr-table tr.ovr-row-result-neg td {
+  background: var(--ovr-row-neg-bg);
+  color: var(--ovr-neg);
+  font-weight: 500;
+  font-size: 16px;
+}
+
+.ovr-page .ovr-sub-section-title {
+  margin: 22px 0 10px 0;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ovr-text);
+}
+
+.ovr-page .ovr-muted-note {
+  color: var(--ovr-muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.ovr-page .ovr-txt-pos,
+.ovr-page .ovr-table td.ovr-txt-pos {
+  color: var(--ovr-pos);
+}
+
+.ovr-page .ovr-txt-neg,
+.ovr-page .ovr-table td.ovr-txt-neg {
+  color: var(--ovr-neg);
+}
+
+.ovr-page .ovr-txt-muted,
+.ovr-page .ovr-table td.ovr-txt-muted {
+  color: var(--ovr-muted);
+}
+
+/* Payment Channel Category Tiles */
+.ovr-page .ovr-ch-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.ovr-page .ovr-ch-tile {
+  display: block;
+  min-width: 0;
+  padding: 10px 12px;
+  background: var(--ovr-surface);
+  border: 1px solid var(--ovr-border);
+  border-radius: var(--ovr-radius);
+  text-decoration: none;
+  color: var(--ovr-text-strong);
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.ovr-page .ovr-ch-tile:hover {
+  background: var(--ovr-surface-muted);
+  border-color: #CBD5E1;
+  text-decoration: none;
+}
+
+.ovr-page .ovr-ch-tile.active {
+  background: #F2F7F4;
+  border-color: var(--ovr-green);
+}
+
+.ovr-page .ovr-ch-tile.is-zero {
+  opacity: 0.65;
+}
+
+.ovr-page .ovr-ch-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.ovr-page .ovr-ch-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: var(--ovr-radius);
+  background: var(--ovr-neutral-bg);
+  color: var(--ovr-text);
+  border: 1px solid var(--ovr-border);
+}
+
+.ovr-page .ovr-ch-tx {
+  font-size: 13px;
+  color: var(--ovr-muted);
+}
+
+.ovr-page .ovr-ch-in {
+  font-size: 15px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ovr-pos);
+  line-height: 1.4;
+}
+
+.ovr-page .ovr-ch-out {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ovr-muted);
+  line-height: 1.4;
+}
+
+/* Account Flow Scrollable Container with sticky header & thin neutral scrollbar */
+.ovr-page .ovr-table-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: 460px;
+  scrollbar-width: thin;
+  scrollbar-color: #CBD5E1 transparent;
+}
+
+.ovr-page .ovr-table-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.ovr-page .ovr-table-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ovr-page .ovr-table-scroll::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 4px;
+}
+
+.ovr-page .ovr-table-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.ovr-page .ovr-acc-link {
+  font-weight: 500;
+  color: var(--ovr-text-strong);
+  text-decoration: underline;
+}
+
+.ovr-page .ovr-acc-link:hover {
+  color: var(--ovr-green);
+}
+
+.ovr-page .ovr-row-clickable {
+  cursor: pointer;
+}
+
+.ovr-page .ovr-row-selected td {
+  background: #F2F7F4 !important;
+}
+
+/* ================================
+ * Phase 3: Segment-Wise Business Performance Table
+ * ================================ */
+.ovr-page .ovr-seg-scroll {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #CBD5E1 transparent;
+}
+
+.ovr-page .ovr-seg-scroll::-webkit-scrollbar {
+  height: 8px;
+}
+
+.ovr-page .ovr-seg-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ovr-page .ovr-seg-scroll::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 4px;
+}
+
+.ovr-page .ovr-seg-table {
+  min-width: 1120px;
+}
+
+.ovr-page .ovr-seg-table th:first-child,
+.ovr-page .ovr-seg-table td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  white-space: nowrap;
+}
+
+.ovr-page .ovr-seg-table thead th:first-child {
+  background: var(--ovr-tbl-hdr);
+  z-index: 4;
+}
+
+.ovr-page .ovr-seg-table tbody td:first-child {
+  background: var(--ovr-surface);
+}
+
+.ovr-page .ovr-seg-table tbody tr:hover td:first-child {
+  background: var(--ovr-surface-muted);
+}
+
+.ovr-page .ovr-seg-table tbody tr.ovr-row-total td {
+  background: var(--ovr-row-pos-bg);
+  color: var(--ovr-green);
+  font-weight: 500;
+  border-top: 2px solid var(--ovr-pos-border);
+}
+
+.ovr-page .ovr-seg-table tbody tr.ovr-row-total td:first-child {
+  background: var(--ovr-row-pos-bg);
+}
+
+.ovr-page .ovr-seg-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  color: var(--ovr-text-strong);
+  text-decoration: none;
+}
+
+.ovr-page .ovr-seg-link .fa {
+  color: var(--ovr-muted);
+  font-size: 14px;
+}
+
+.ovr-page .ovr-seg-link:hover {
+  color: var(--ovr-green);
+  text-decoration: underline;
+}
+
+.ovr-page .ovr-row-zero td,
+.ovr-page .ovr-row-zero .ovr-seg-link,
+.ovr-page .ovr-row-zero .ovr-seg-link .fa {
+  color: #9CA3AF;
+}
+
+.ovr-page .ovr-btn-xs {
+  height: 30px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.ovr-page .ovr-txt-center {
+  text-align: center !important;
+}
+
+/* ================================
+ * Phase 4: Sales Returns & Purchase Returns Cards
+ * ================================ */
+.ovr-page .ovr-returns-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: stretch;
+  margin-bottom: 24px;
+}
+
+.ovr-page .ovr-returns-grid > * {
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.ovr-page .ovr-ret-scroll {
+  width: 100%;
+  max-width: 100%;
+  max-height: 420px;
+  overflow-x: auto;
+  overflow-y: auto;
+  padding-bottom: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: #CBD5E1 transparent;
+}
+
+.ovr-page .ovr-ret-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.ovr-page .ovr-ret-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ovr-page .ovr-ret-scroll::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 4px;
+}
+
+.ovr-page .ovr-ret-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.ovr-page .ovr-ret-table th,
+.ovr-page .ovr-ret-table td {
+  padding: 9px 8px;
+  font-size: 13.5px;
+}
+
+.ovr-page .ovr-ret-table td:first-child {
+  white-space: nowrap;
+}
+
+.ovr-page .ovr-ret-table th {
+  font-size: 13px;
+  white-space: normal;
+}
+
+.ovr-page .ovr-ret-items {
+  font-size: 13.5px;
+  line-height: 1.45;
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: break-word;
+  color: var(--ovr-text-strong);
+}
+
+.ovr-page .ovr-inv-link {
+  color: var(--ovr-green);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.ovr-page .ovr-inv-link:hover {
+  text-decoration: underline;
+}
+
+.ovr-page .ovr-txt-warn,
+.ovr-page .ovr-table td.ovr-txt-warn {
+  color: var(--ovr-warn);
+}
+
+/* ================================
+ * Phase 5: Specific Channel Transactions Log
+ * ================================ */
+.ovr-page .ovr-search-wrap {
+  position: relative;
+  width: 300px;
+  max-width: 100%;
+}
+
+.ovr-page .ovr-search-icon {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ovr-muted);
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.ovr-page .ovr-search-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px 0 36px;
+  font-family: var(--ovr-font);
+  font-size: 15px;
+  color: var(--ovr-text-strong);
+  background: var(--ovr-surface);
+  border: 1px solid var(--ovr-input-border);
+  border-radius: var(--ovr-radius);
+  box-shadow: none;
+  transition: border-color 150ms ease;
+}
+
+.ovr-page .ovr-search-input:focus {
+  border-color: var(--ovr-green);
+  outline: none;
+}
+
+.ovr-page .ovr-tx-scroll {
+  width: 100%;
+  max-width: 100%;
+  max-height: 560px;
+  overflow-x: auto;
+  overflow-y: auto;
+  padding-bottom: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: #CBD5E1 transparent;
+}
+
+.ovr-page .ovr-tx-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.ovr-page .ovr-tx-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ovr-page .ovr-tx-scroll::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 4px;
+}
+
+.ovr-page .ovr-tx-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.ovr-page .ovr-tx-badge {
+  display: inline-block;
+  padding: 3px 9px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  border-radius: var(--ovr-radius);
+  border: 1px solid var(--ovr-border);
+  white-space: nowrap;
+}
+
+.ovr-page .ovr-tx-pos {
+  background: var(--ovr-pos-bg);
+  color: var(--ovr-pos);
+  border-color: var(--ovr-pos-border);
+}
+
+.ovr-page .ovr-tx-neg {
+  background: var(--ovr-neg-bg);
+  color: var(--ovr-neg);
+  border-color: var(--ovr-neg-border);
+}
+
+.ovr-page .ovr-tx-neutral {
+  background: var(--ovr-neutral-bg);
+  color: var(--ovr-text);
+  border-color: var(--ovr-border);
+}
+
+.ovr-page .ovr-method-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ovr-muted);
+  background: var(--ovr-neutral-bg);
+  border: 1px solid var(--ovr-border);
+  border-radius: var(--ovr-radius);
+  white-space: nowrap;
+}
+
+.ovr-page .ovr-tx-date {
+  white-space: nowrap;
+  color: var(--ovr-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ovr-page .ovr-tx-ref {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ovr-page .ovr-table-x {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #CBD5E1 transparent;
+}
+
+.ovr-page .ovr-empty-state {
+  padding: 28px 16px !important;
+  text-align: center;
+  color: var(--ovr-muted) !important;
+  font-size: 14px;
+}
+
+/* Loading state overlay during filter/refresh navigation */
+.ovr-page .ovr-loading-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(251, 251, 250, 0.72);
+  align-items: center;
+  justify-content: center;
+}
+
+.ovr-page.is-loading .ovr-loading-overlay {
+  display: flex;
+}
+
+.ovr-page .ovr-loading-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  background: var(--ovr-surface);
+  border: 1px solid var(--ovr-border);
+  border-radius: var(--ovr-radius);
+  color: var(--ovr-text);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* Responsive */
+@media (max-width: 1279px) {
+  .ovr-page {
+    padding: 16px;
+  }
+
+  .ovr-page .ovr-filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ovr-page .ovr-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ovr-page .ovr-two-col,
+  .ovr-page .ovr-returns-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767px) {
+  .ovr-page {
+    padding: 12px;
+  }
+
+  .ovr-page .ovr-page-title {
+    font-size: 24px;
+  }
+
+  .ovr-page .ovr-page-sub {
+    font-size: 14px;
+  }
+
+  .ovr-page .ovr-header-controls {
+    gap: 8px;
+  }
+
+  .ovr-page .ovr-btn,
+  .ovr-page .ovr-preset-btn {
+    height: 38px;
+    padding: 0 12px;
+    font-size: 14px;
+  }
+
+  .ovr-page .ovr-card-body,
+  .ovr-page .ovr-filter-card {
+    padding: 14px;
+  }
+
+  .ovr-page .ovr-filter-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ovr-page .ovr-filter-actions .ovr-btn {
+    flex: 1;
+  }
+
+  .ovr-page .ovr-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ovr-page .ovr-ch-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ovr-page .ovr-search-wrap {
+    width: 100%;
+  }
+}
+
+@media print {
+  @page {
+    size: auto;
+    margin: 10mm;
+  }
+
+  .ovr-page .no-print,
+  .ovr-page .ovr-loading-overlay {
+    display: none !important;
+  }
+
+  .content-wrapper:has(.ovr-page) {
+    margin-left: 0 !important;
+    padding-top: 0 !important;
+    background: #FFFFFF !important;
+  }
+
+  .ovr-page {
+    padding: 0;
+    background: #FFFFFF;
+  }
+
+  .ovr-page .ovr-card,
+  .ovr-page .ovr-kpi-card {
+    border-color: #D1D5DB;
+    box-shadow: none !important;
+  }
+
+  .ovr-page .ovr-kpi-card,
+  .ovr-page .ovr-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .ovr-page .ovr-two-col {
+    grid-template-columns: 1fr 1.1fr;
+    gap: 12px;
+  }
+
+  .ovr-page .ovr-returns-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ovr-page .ovr-seg-table {
+    min-width: 0 !important;
+    font-size: 11px !important;
+  }
+
+  .ovr-page .ovr-seg-table th,
+  .ovr-page .ovr-seg-table td {
+    padding: 5px 6px !important;
+    font-size: 11px !important;
+  }
+
+  .ovr-page .ovr-seg-table th:first-child,
+  .ovr-page .ovr-seg-table td:first-child {
+    position: static !important;
+  }
+
+  .ovr-page .ovr-table-scroll,
+  .ovr-page .ovr-ret-scroll,
+  .ovr-page .ovr-tx-scroll,
+  .ovr-page .ovr-seg-scroll,
+  .ovr-page .ovr-table-x {
+    max-height: none !important;
+    overflow: visible !important;
+    padding-bottom: 0 !important;
+  }
+}

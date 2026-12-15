@@ -1,0 +1,3 @@
+CUSTOMER NAME,MOBILE,EMAIL,PHONE,GST NUMBER,TAX NUMBER,PREVIOUS DUE,CREDIT LIMIT,COUNTRY,STATE,POSTCODE,CITY,ADDRESS,LOCATION LINK,SHIPPING COUNTRY,SHIPPING STATE,SHIPPING POSTCODE,SHIPPING CITY,SHIPPING ADDRESS,SHIPPING LOCATION LINK,OPENING ADVANCE
+"Demo Enterprise Traders","01711000111","demo.traders@example.com","","","",5000,-1,"Bangladesh","Khulna","7400","Jashore","Chanchra Bazar, Benapole Road, Jashore","","Bangladesh","Khulna","7400","Jashore","Chanchra Bazar, Benapole Road, Jashore","",0
+"Demo Agro Machinery","01811000222","demo.agro@example.com","","","",0,-1,"Bangladesh","Rajshahi","6000","Rajshahi","Station Road, Rajshahi","","Bangladesh","Rajshahi","6000","Rajshahi","Station Road, Rajshahi","",2500

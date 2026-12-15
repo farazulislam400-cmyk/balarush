@@ -1,0 +1,4 @@
+ITEM NAME,CATEGORY NAME,SKU,HSN,UNIT NAME,ALERT QTY,BRAND NAME,LOT NUMBER,PRICE BEFORE TAX,TAX NAME,TAX VALUE,TAX TYPE,SALES PRICE,OPENING STOCK,CUSTOM BARCODE,SELLER POINTS,ITEM DESCRIPTION,DISCOUNT TYPE,DISCOUNT,MRP,PRODUCT SEGMENT
+"Demo Shaktiman Rotavator Blade (Set)","Rotavator Parts","DEMO-SKU-1001","","PCS",10,"Shaktiman","",1500,"Tax 0%",0,"Exclusive",1800,25,"DEMO-BC-1001",0,"Heavy duty L-type rotavator blade","Percentage",0,1850,"Rotavator"
+"Demo Harvester Combine Belt V-Type","Harvester Parts","DEMO-SKU-1002","","PCS",5,"Kubota","",2200,"Tax 0%",0,"Exclusive",2650,15,"DEMO-BC-1002",0,"Original drive belt for combine harvester","Fixed",0,2700,"Harvester"
+"Demo Belarus Tractor Oil Filter","Engine Filter","DEMO-SKU-1003","","PCS",8,"Belarus","",450,"Tax 0%",0,"Exclusive",600,40,"DEMO-BC-1003",0,"High filtration engine oil filter","Percentage",0,650,"Spare Parts"

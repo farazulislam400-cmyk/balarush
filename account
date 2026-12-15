@@ -1,0 +1,39 @@
+<?php
+$host = "localhost"; // or 'bdinf.com' if the database host is not local
+$user = "balarusspares_bl";
+$password = ";iQBn;HAEQr.";
+$database = "balarusspares_bl";
+
+// Create connection
+$conn = new mysqli($host, $user, $password, $database);
+
+// Check connection
+if ($conn->connect_error) {
+    die("Connection failed: " . $conn->connect_error);
+}
+
+// Query data
+$query = "SELECT * FROM db_purchaseitems";
+$result = $conn->query($query);
+
+if ($result->num_rows > 0) {
+    header('Content-Type: text/csv');
+    header('Content-Disposition: attachment; filename="db_purchaseitems.csv"');
+
+    // Output headers
+    $fields = $result->fetch_fields();
+    foreach ($fields as $field) {
+        echo $field->name . ",";
+    }
+    echo "\n";
+
+    // Output rows
+    while ($row = $result->fetch_assoc()) {
+        echo implode(",", array_values($row)) . "\n";
+    }
+} else {
+    echo "No data found.";
+}
+
+$conn->close();
+?>

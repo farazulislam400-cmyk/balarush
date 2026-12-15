@@ -1,0 +1,603 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: #1F0508;
+  background-image: linear-gradient(135deg, #3A0A12 0%, #1F0508 100%);
+  color: #FFFFFF;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.bsh-cine-viewport {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 12px clamp(32px, 8vw, 120px);
+  overflow-x: hidden;
+}
+
+/* Static Background Stage + Video + Single Static Combined Overlay */
+.bsh-bg-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bsh-bg-fallback {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, #3A0A12 0%, #1F0508 100%);
+}
+
+.bsh-bg-video {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  display: block;
+}
+
+.bsh-bg-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) 56%, rgba(0, 0, 0, 0.35) 100%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0) 68%, rgba(0, 0, 0, 0.40) 100%),
+    radial-gradient(ellipse 46% 62% at 22% 50%, rgba(190, 28, 43, 0.20) 0%, rgba(190, 28, 43, 0) 70%),
+    linear-gradient(90deg, rgba(31, 5, 8, 0.92) 0%, rgba(58, 10, 18, 0.80) 35%, rgba(58, 10, 18, 0.35) 65%, rgba(0, 0, 0, 0.15) 100%);
+}
+
+/* Left Panel (480px matching card width) */
+.bsh-cine-panel {
+  position: relative;
+  z-index: 2;
+  width: 480px;
+  max-width: calc(100vw - 32px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Brand Block */
+.bsh-cine-logo-ring {
+  width: 96px;
+  height: 96px;
+  padding: 3px;
+  border: 2px solid #E2D7B2;
+  border-radius: 50%;
+  background-color: rgba(31, 5, 8, 0.8);
+  box-shadow: 0 0 30px rgba(226, 215, 178, 0.25);
+  margin-bottom: 10px;
+  flex-shrink: 0;
+}
+
+.bsh-cine-logo-crop {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background-color: #BE1C2B;
+}
+
+.bsh-cine-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.01);
+  display: block;
+  border-radius: 50%;
+  will-change: transform;
+  animation: bshLogoRotate 14s linear infinite;
+}
+
+@keyframes bshLogoRotate {
+  from {
+    transform: scale(1.01) rotate(0deg);
+  }
+  to {
+    transform: scale(1.01) rotate(360deg);
+  }
+}
+
+.bsh-cine-brand {
+  margin: 0;
+  font-family: "Cinzel", Georgia, "Times New Roman", serif;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.25;
+  color: #F4EEDC;
+  text-align: center;
+  text-transform: uppercase;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+
+.bsh-cine-tagline-block {
+  width: 100%;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.bsh-cine-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 220px;
+  max-width: 82%;
+  margin: 6px auto 5px;
+}
+
+.bsh-cine-div-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(226, 215, 178, 0.12), rgba(226, 215, 178, 0.72), rgba(226, 215, 178, 0.12));
+}
+
+.bsh-cine-div-diamond {
+  font-size: 8px;
+  line-height: 1;
+  color: #E2D7B2;
+  opacity: 0.85;
+}
+
+.bsh-cine-tagline {
+  margin: 0;
+  font-family: "Inter", sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(226, 215, 178, 0.80);
+}
+
+/* Shared Solid Dark Crimson Card (NO backdrop-filter) */
+.bsh-login-card {
+  width: 480px;
+  max-width: calc(100vw - 32px);
+  background-color: rgba(20, 6, 9, 0.82);
+  border: 1px solid rgba(226, 215, 178, 0.12);
+  border-radius: 20px;
+  padding: 28px 40px;
+  box-shadow:
+    0 30px 70px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.bsh-card-accent-bar {
+  width: 40px;
+  height: 3px;
+  border-radius: 999px;
+  background-color: #BE1C2B;
+  margin-bottom: 14px;
+}
+
+.bsh-card-header {
+  margin-bottom: 20px;
+}
+
+.bsh-card-heading {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: #FFFFFF;
+}
+
+.bsh-card-subheading {
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: #A8988C;
+}
+
+/* Server Alerts */
+.bsh-card-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.bsh-card-alert-error {
+  background-color: rgba(229, 72, 77, 0.14);
+  border: 1px solid rgba(229, 72, 77, 0.45);
+  color: #FFD6DA;
+}
+
+.bsh-card-alert-success {
+  background-color: rgba(226, 215, 178, 0.12);
+  border: 1px solid rgba(226, 215, 178, 0.35);
+  color: #FBF8EF;
+}
+
+.bsh-card-alert-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.bsh-card-alert-text {
+  flex: 1;
+  font-weight: 500;
+}
+
+.bsh-card-alert-close {
+  background: transparent;
+  border: none;
+  padding: 2px;
+  color: inherit;
+  opacity: 0.78;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+}
+
+.bsh-card-alert-close:hover {
+  opacity: 1;
+}
+
+.bsh-card-alert-close:focus-visible {
+  outline: 2px solid #E2D7B2;
+  outline-offset: 2px;
+}
+
+/* Fields */
+.bsh-card-field {
+  margin-bottom: 14px;
+}
+
+.bsh-card-field-pass {
+  margin-bottom: 10px;
+}
+
+.bsh-card-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #D9CFBF;
+  line-height: 1.25;
+}
+
+.bsh-card-input-shell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 46px;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.bsh-card-input-shell:hover:not(:focus-within):not(.has-error) {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.bsh-card-input-shell:focus-within:not(.has-error) {
+  border-color: #E2D7B2;
+  box-shadow: 0 0 0 3px rgba(226, 215, 178, 0.12);
+}
+
+.bsh-card-input-shell.has-error {
+  border-color: #E5484D;
+}
+
+.bsh-card-icon-left {
+  position: absolute;
+  left: 16px;
+  color: #9C8C82;
+  pointer-events: none;
+  transition: color 150ms ease;
+}
+
+.bsh-card-input-shell:focus-within:not(.has-error) .bsh-card-icon-left {
+  color: #E2D7B2;
+}
+
+.bsh-card-input-shell.has-error .bsh-card-icon-left {
+  color: #FF8A8F;
+}
+
+.bsh-card-input {
+  width: 100%;
+  height: 100%;
+  padding: 0 14px 0 44px;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: "Inter", sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+  color: #FFFFFF;
+  border-radius: 12px;
+}
+
+.bsh-card-input-has-right {
+  padding-right: 44px;
+}
+
+.bsh-card-input::placeholder {
+  color: #7A6C64;
+}
+
+.bsh-card-input:-webkit-autofill,
+.bsh-card-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #FFFFFF;
+  -webkit-box-shadow: 0 0 0 1000px #1e0a0e inset;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+.bsh-card-eye-btn {
+  position: absolute;
+  right: 8px;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #9C8C82;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 150ms ease;
+}
+
+.bsh-card-eye-btn:hover {
+  color: #FFFFFF;
+}
+
+.bsh-card-eye-btn:focus-visible {
+  outline: 2px solid #E2D7B2;
+  outline-offset: 1px;
+}
+
+.bsh-card-error {
+  margin: 6px 0 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: #FF8A8F;
+}
+
+.bsh-card-caps {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 6px 0 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: #E2D7B2;
+}
+
+/* Links Rows */
+.bsh-card-links-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 20px;
+}
+
+.bsh-card-back-row {
+  margin-top: 16px;
+  text-align: center;
+}
+
+.bsh-card-link {
+  font-size: 13px;
+  font-weight: 500;
+  color: #C9BC9C;
+  text-decoration: none;
+  border-radius: 4px;
+  transition: color 150ms ease;
+}
+
+.bsh-card-link:hover {
+  color: #FFFFFF;
+  text-decoration: underline;
+}
+
+.bsh-card-link:focus-visible {
+  outline: 2px solid #E2D7B2;
+  outline-offset: 2px;
+}
+
+/* Submit Button */
+.bsh-card-submit-wrap {
+  margin-top: 18px;
+}
+
+.bsh-card-submit-btn {
+  position: relative;
+  width: 100%;
+  height: 48px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #D0263A 0%, #A9182B 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+  font-family: "Inter", sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 24px rgba(190, 28, 43, 0.35);
+  transition: filter 160ms ease, transform 100ms ease, opacity 160ms ease;
+}
+
+.bsh-card-submit-btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -65%;
+  width: 50%;
+  background: linear-gradient(110deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.24) 50%, rgba(255, 255, 255, 0) 100%);
+  transform: translateX(0);
+  pointer-events: none;
+}
+
+.bsh-card-submit-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.bsh-card-submit-btn:hover:not(:disabled)::after {
+  transform: translateX(380%);
+  transition: transform 0.65s ease;
+}
+
+.bsh-card-submit-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.bsh-card-submit-btn:focus-visible {
+  outline: 2px solid #E2D7B2;
+  outline-offset: 2px;
+}
+
+.bsh-card-submit-btn:disabled {
+  opacity: 0.78;
+  cursor: not-allowed;
+}
+
+.bsh-card-btn-label {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.bsh-card-spinner {
+  animation: bshCardSpin 0.85s linear infinite;
+}
+
+@keyframes bshCardSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Forgot Password Success State */
+.bsh-card-success-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 8px 0 4px;
+}
+
+.bsh-card-success-icon {
+  color: #E2D7B2;
+  margin-bottom: 14px;
+}
+
+.bsh-card-success-title {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 600;
+  color: #FFFFFF;
+}
+
+.bsh-card-success-msg {
+  margin: 0 0 22px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #A8988C;
+}
+
+/* Footer & Corner Watermark */
+.bsh-cine-version {
+  margin: 12px 0 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: #8C7D74;
+  letter-spacing: 0.03em;
+  text-align: center;
+}
+
+.bsh-cine-corner-stamp {
+  position: fixed;
+  right: 28px;
+  bottom: 22px;
+  z-index: 2;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #E2D7B2;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* Tablet & Mobile (<1024px) */
+@media (max-width: 1023px) {
+  .bsh-cine-viewport {
+    justify-content: center;
+    padding: 24px 16px;
+  }
+  .bsh-bg-overlay {
+    background-image:
+      radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0) 56%, rgba(0, 0, 0, 0.35) 100%),
+      linear-gradient(180deg, rgba(0, 0, 0, 0) 68%, rgba(0, 0, 0, 0.40) 100%),
+      radial-gradient(ellipse 46% 62% at 22% 50%, rgba(190, 28, 43, 0.20) 0%, rgba(190, 28, 43, 0) 70%),
+      linear-gradient(0deg, rgba(31, 5, 8, 0.75) 0%, rgba(31, 5, 8, 0.75) 100%);
+  }
+  .bsh-cine-panel {
+    width: 480px;
+    max-width: calc(100vw - 32px);
+  }
+  .bsh-cine-logo-ring {
+    width: 90px;
+    height: 90px;
+  }
+  .bsh-cine-brand {
+    font-size: 18px;
+    letter-spacing: 0.1em;
+  }
+  .bsh-cine-corner-stamp {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .bsh-login-card {
+    padding: 24px 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bsh-cine-logo-img,
+  .bsh-card-spinner {
+    animation: none;
+  }
+  .bsh-card-submit-btn:hover:not(:disabled)::after {
+    transition: none;
+  }
+}

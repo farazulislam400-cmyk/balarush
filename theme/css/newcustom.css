@@ -1,0 +1,17 @@
+.skin-blue-light .wrapper, .skin-blue-light .main-sidebar, .skin-blue-light .left-side {
+    background: linear-gradient(45deg,#6200ea,#1976d2)!important;
+}
+
+.box-header {
+    position: sticky;
+    top: 0;             /* distance from the top */
+    z-index: 3000;      /* higher than other elements like PACE loader */
+    background-color: #fff;
+    padding: 10px 0;
+}
+.table-responsive thead {
+    position: sticky;
+    top: 60px;          /* adjust this to match the height of .box-header */
+    z-index: 2999;
+    background-color: #fff;
+}

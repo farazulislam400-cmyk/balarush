@@ -1,0 +1,21 @@
+{
+  "name": "bsh-loading-screen",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build": "esbuild index.tsx --bundle --minify --format=iife --outfile=../js/bsh-loading-screen.bundle.js --define:process.env.NODE_ENV=\\\"production\\\"",
+    "build:login": "esbuild login-entry.tsx --bundle --minify --format=iife --outfile=../js/bsh-login-page.bundle.js --define:process.env.NODE_ENV=\\\"production\\\""
+  },
+  "dependencies": {
+    "framer-motion": "^11.15.0",
+    "lucide-react": "^1.89.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.7",
+    "esbuild": "^0.24.2",
+    "typescript": "^5.7.2"
+  }
+}
