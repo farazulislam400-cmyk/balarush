@@ -26,6 +26,10 @@ if(!file_exists(".htaccess")){
  */
 require_once __DIR__ . '/env.php';
 
+if (function_exists('mysqli_report') && defined('MYSQLI_REPORT_OFF')) {
+    @mysqli_report(MYSQLI_REPORT_OFF);
+}
+
 
 /*
  *---------------------------------------------------------------
