@@ -1,23 +1,39 @@
 <?php require_once __DIR__ . "/auth_guard.php"; $__pos_sess = require_pos_permission("adv_item_info_view"); $__pos_store = pos_get_store_info(isset($__pos_sess["store_id"]) ? (int)$__pos_sess["store_id"] : null); ?>
 <?php
 // Database connection
- $host = APP_DB_HOST;
- $user = APP_DB_USER;
- $password = APP_DB_PASS;
- $database = APP_DB_NAME;
+$host = APP_DB_HOST;
+$user = APP_DB_USER;
+$password = APP_DB_PASS;
+$database = APP_DB_NAME;
 
-// Enable error reporting for debugging
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
+if (function_exists('mysqli_report') && defined('MYSQLI_REPORT_OFF')) {
+    @mysqli_report(MYSQLI_REPORT_OFF);
+}
+if (defined('APP_ENV') && APP_ENV === 'development') {
+    error_reporting(E_ALL);
+    ini_set('display_errors', 1);
+} else {
+    error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED & ~E_STRICT);
+    ini_set('display_errors', 0);
+}
 
- $conn = new mysqli($host, $user, $password, $database);
+if (!function_exists('h')) {
+    function h($val) {
+        return htmlspecialchars((string)($val ?? ''), ENT_QUOTES, 'UTF-8');
+    }
+}
+
+$store_id = isset($__pos_store['id']) ? (int)$__pos_store['id'] : (isset($__pos_sess['store_id']) ? (int)$__pos_sess['store_id'] : 0);
+
+$conn = new mysqli($host, $user, $password, $database);
 if ($conn->connect_error) {
     die("Connection failed: " . $conn->connect_error);
 }
+$conn->set_charset('utf8mb4');
 
 // First, let's check the actual column names in the table
- $columnCheck = $conn->query("SHOW COLUMNS FROM db_items");
- $actualColumns = [];
+$columnCheck = $conn->query("SHOW COLUMNS FROM db_items");
+$actualColumns = [];
 if ($columnCheck) {
     while ($row = $columnCheck->fetch_assoc()) {
         $actualColumns[] = $row['Field'];
@@ -25,51 +41,148 @@ if ($columnCheck) {
 }
 
 // Handle search, filter, and edit actions
- $action = $_POST['action'] ?? $_GET['action'] ?? '';
- $search_term = trim($_GET['search_term'] ?? '');
- $filters = $_GET['filters'] ?? [];
+$action = $_POST['action'] ?? $_GET['action'] ?? '';
+$search_term = trim((string)($_GET['search_term'] ?? ''));
+$filters = $_GET['filters'] ?? [];
 
 // Pagination settings
- $per_page = isset($_GET['per_page']) ? (int)$_GET['per_page'] : 50;
- $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
- $offset = ($page - 1) * $per_page;
+$per_page = isset($_GET['per_page']) ? max(1, (int)$_GET['per_page']) : 50;
+$page = isset($_GET['page']) ? max(1, (int)$_GET['page']) : 1;
+$offset = ($page - 1) * $per_page;
 
-// Process edit submission (still uses POST)
-if ($action == 'edit' && $_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['item_code'])) {
-    $item_code = $_POST['item_code'];
-    $item_name = $_POST['item_name'];
-    $sku_hsn = $_POST['sku_hsn'];
-    $item_for = $_POST['item_for'];
-    $model_description = $_POST['model_description'];
-    $item_description = $_POST['item_description'];
-    $part_description = $_POST['part_description'];
-    $size = $_POST['size'] ?? '';
-    $teeth = $_POST['teeth'] ?? '';
-    $price = $_POST['price'] ?? '0.00'; // Added price capture
-    
-    // Determine the actual column name for SKU HSN
-    $skuColumn = in_array('sku_hsn', $actualColumns) ? 'sku_hsn' : (in_array('sku hsn', $actualColumns) ? '`sku hsn`' : 'sku');
-    
-    $update_sql = "UPDATE db_items SET 
-        item_name=?, $skuColumn=?, item_for=?, model_description=?, 
-        item_description=?, part_description=?, size=?, teeth=?, price=? 
-        WHERE item_code=?";
-    
-    $stmt = $conn->prepare($update_sql);
-    if (!$stmt) {
-        die("Prepare failed: " . $conn->error);
+// Determine the actual column name for SKU
+$skuColumn = in_array('sku_hsn', $actualColumns) ? 'sku_hsn' : (in_array('sku hsn', $actualColumns) ? '`sku hsn`' : 'sku');
+
+// Process edit submission (supports full Add-Item fields + MRP)
+if ($action == 'edit' && $_SERVER['REQUEST_METHOD'] == 'POST' && (isset($_POST['id']) || isset($_POST['item_code']))) {
+    $item_id        = isset($_POST['id']) ? (int)$_POST['id'] : 0;
+    $orig_item_code = trim((string)($_POST['orig_item_code'] ?? $_POST['item_code'] ?? ''));
+    $new_item_code  = trim((string)($_POST['item_code'] ?? $orig_item_code));
+
+    $to_nullable_int = function($v) {
+        $s = trim((string)($v ?? ''));
+        return ($s === '' || !is_numeric($s)) ? null : (int)$s;
+    };
+    $to_decimal = function($v, $default = 0.0) {
+        $s = str_replace(array(',', ' '), '', trim((string)($v ?? '')));
+        return ($s === '' || !is_numeric($s)) ? $default : (float)$s;
+    };
+
+    $fieldValues = array(
+        'item_code'         => $new_item_code,
+        'item_name'         => trim((string)($_POST['item_name'] ?? '')),
+        'brand_id'          => $to_nullable_int($_POST['brand_id'] ?? null),
+        'category_id'       => $to_nullable_int($_POST['category_id'] ?? null),
+        'segment_id'        => $to_nullable_int($_POST['segment_id'] ?? null),
+        'item_group'        => trim((string)($_POST['item_group'] ?? 'Single')) ?: 'Single',
+        'unit_id'           => $to_nullable_int($_POST['unit_id'] ?? null),
+        'sku'               => trim((string)($_POST['sku'] ?? $_POST['sku_hsn'] ?? '')),
+        'hsn'               => trim((string)($_POST['hsn'] ?? '')),
+        'custom_barcode'    => trim((string)($_POST['custom_barcode'] ?? '')),
+        'alert_qty'         => $to_nullable_int($_POST['alert_qty'] ?? 0) ?? 0,
+        'seller_points'     => $to_decimal($_POST['seller_points'] ?? 0),
+        'description'       => trim((string)($_POST['description'] ?? '')),
+        'item_for'          => trim((string)($_POST['item_for'] ?? '')),
+        'model_description' => trim((string)($_POST['model_description'] ?? '')),
+        'item_description'  => trim((string)($_POST['item_description'] ?? '')),
+        'part_description'  => trim((string)($_POST['part_description'] ?? '')),
+        'size'              => trim((string)($_POST['size'] ?? '')),
+        'teeth'             => trim((string)($_POST['teeth'] ?? '')),
+        'discount_type'     => trim((string)($_POST['discount_type'] ?? 'Percentage')) ?: 'Percentage',
+        'discount'          => $to_decimal($_POST['discount'] ?? 0),
+        'price'             => $to_decimal($_POST['price'] ?? 0),
+        'tax_id'            => $to_nullable_int($_POST['tax_id'] ?? null),
+        'tax_type'          => trim((string)($_POST['tax_type'] ?? 'Exclusive')) ?: 'Exclusive',
+        'purchase_price'    => $to_decimal($_POST['purchase_price'] ?? 0),
+        'profit_margin'     => $to_decimal($_POST['profit_margin'] ?? 0),
+        'sales_price'       => $to_decimal($_POST['sales_price'] ?? 0),
+        'mrp'               => $to_decimal($_POST['mrp'] ?? 0),
+    );
+
+    if ($skuColumn === 'sku_hsn' && in_array('sku_hsn', $actualColumns)) {
+        $fieldValues['sku_hsn'] = $fieldValues['sku'];
     }
-    
-    // Updated bind_param to include price (s for string) and total count is now 10
-    $stmt->bind_param("ssssssssss", $item_name, $sku_hsn, $item_for, $model_description, 
-                      $item_description, $part_description, $size, $teeth, $price, $item_code);
-    
-    if ($stmt->execute()) {
-        $success_msg = "Record updated successfully";
+
+    $setParts = array();
+    $bindTypes = '';
+    $bindParams = array();
+
+    $intCols = array('brand_id', 'category_id', 'segment_id', 'unit_id', 'alert_qty', 'tax_id');
+    $dblCols = array('seller_points', 'discount', 'price', 'purchase_price', 'profit_margin', 'sales_price', 'mrp');
+
+    foreach ($fieldValues as $col => $val) {
+        if (!in_array($col, $actualColumns)) {
+            continue;
+        }
+        $setParts[] = "`$col` = ?";
+        if ($val === null) {
+            $bindTypes .= 's';
+            $bindParams[] = null;
+        } elseif (in_array($col, $intCols)) {
+            $bindTypes .= 'i';
+            $bindParams[] = (int)$val;
+        } elseif (in_array($col, $dblCols)) {
+            $bindTypes .= 'd';
+            $bindParams[] = (float)$val;
+        } else {
+            $bindTypes .= 's';
+            $bindParams[] = (string)$val;
+        }
+    }
+
+    $ok = false;
+    $err = '';
+    if ($fieldValues['item_name'] === '') {
+        $err = 'Item Name is required.';
+    } elseif (!empty($setParts)) {
+        if ($item_id > 0 && in_array('id', $actualColumns)) {
+            $update_sql = "UPDATE db_items SET " . implode(', ', $setParts) . " WHERE id = ?";
+            $bindTypes .= 'i';
+            $bindParams[] = $item_id;
+        } else {
+            $update_sql = "UPDATE db_items SET " . implode(', ', $setParts) . " WHERE item_code = ?";
+            $bindTypes .= 's';
+            $bindParams[] = $orig_item_code;
+        }
+
+        $stmt = $conn->prepare($update_sql);
+        if (!$stmt) {
+            $err = 'Prepare failed: ' . $conn->error;
+        } else {
+            $refs = array();
+            $refs[] = &$bindTypes;
+            foreach ($bindParams as $k => $v) {
+                $refs[] = &$bindParams[$k];
+            }
+            call_user_func_array(array($stmt, 'bind_param'), $refs);
+            if ($stmt->execute()) {
+                $ok = true;
+            } else {
+                $err = 'Error updating record: ' . $stmt->error;
+            }
+            $stmt->close();
+        }
+    }
+
+    if (!empty($_POST['ajax'])) {
+        header('Content-Type: application/json; charset=UTF-8');
+        $fieldValues['id'] = $item_id;
+        $fieldValues['orig_item_code'] = $orig_item_code;
+        $fieldValues['sku_hsn'] = $fieldValues['sku'];
+        echo json_encode(array(
+            'ok'      => $ok,
+            'message' => $ok ? 'Record updated successfully' : ($err ?: 'Failed to update record'),
+            'item'    => $fieldValues,
+        ));
+        $conn->close();
+        exit;
+    }
+
+    if ($ok) {
+        $success_msg = 'Record updated successfully';
     } else {
-        $error_msg = "Error updating record: " . $stmt->error;
+        $error_msg = $err ?: 'Error updating record';
     }
-    $stmt->close();
 }
 
 // Build search query
@@ -146,19 +259,24 @@ if (!empty($params)) {
 // Calculate total pages
  $total_pages = ceil($total_records / $per_page);
 
-// Fetch data with column aliases and pagination
- $sql = "SELECT 
-        item_code, 
-        item_name, 
-        $skuColumn AS sku_hsn, 
-        item_for, 
-        model_description, 
-        item_description, 
-        part_description,
-        size,
-        teeth,
-        price -- Added price to SELECT
-        FROM db_items $where_clause ORDER BY item_name LIMIT ? OFFSET ?";
+// Build SELECT list including all Add-Item columns + MRP
+$wantedCols = array(
+    'id', 'item_code', 'item_name', 'brand_id', 'category_id', 'segment_id',
+    'item_group', 'unit_id', 'sku', 'hsn', 'custom_barcode', 'alert_qty',
+    'seller_points', 'description', 'item_for', 'model_description',
+    'item_description', 'part_description', 'size', 'teeth',
+    'discount_type', 'discount', 'price', 'tax_id', 'tax_type',
+    'purchase_price', 'profit_margin', 'sales_price', 'mrp'
+);
+$selectParts = array();
+foreach ($wantedCols as $wc) {
+    if (in_array($wc, $actualColumns)) {
+        $selectParts[] = "`$wc`";
+    }
+}
+$selectParts[] = "$skuColumn AS sku_hsn";
+
+$sql = "SELECT " . implode(', ', $selectParts) . " FROM db_items $where_clause ORDER BY item_name LIMIT ? OFFSET ?";
 
 // Add pagination parameters to the existing parameters
  $params[] = $per_page;
@@ -200,7 +318,31 @@ foreach ($columns_to_filter as $col) {
         }
     }
 }
- $conn->close();
+// Get lookup lists for Edit Item Modal (Brands, Categories, Segments, Units, Taxes)
+$brands_list = [];
+$cats_list   = [];
+$segs_list   = [];
+$units_list  = [];
+$taxes_list  = [];
+
+$storeFilter = ($store_id > 0) ? " AND store_id = $store_id" : "";
+if ($r = $conn->query("SELECT id, brand_name FROM db_brands WHERE status = 1 $storeFilter ORDER BY brand_name ASC")) {
+    $brands_list = $r->fetch_all(MYSQLI_ASSOC);
+}
+if ($r = $conn->query("SELECT id, category_name FROM db_category WHERE status = 1 $storeFilter ORDER BY category_name ASC")) {
+    $cats_list = $r->fetch_all(MYSQLI_ASSOC);
+}
+if ($r = $conn->query("SELECT id, segment_name FROM db_product_segment WHERE status = 1 ORDER BY order_level ASC, id ASC")) {
+    $segs_list = $r->fetch_all(MYSQLI_ASSOC);
+}
+if ($r = $conn->query("SELECT id, unit_name FROM db_units WHERE status = 1 $storeFilter ORDER BY unit_name ASC")) {
+    $units_list = $r->fetch_all(MYSQLI_ASSOC);
+}
+if ($r = $conn->query("SELECT id, tax_name, tax FROM db_tax WHERE status = 1 $storeFilter ORDER BY tax_name ASC")) {
+    $taxes_list = $r->fetch_all(MYSQLI_ASSOC);
+}
+
+$conn->close();
 ?>
 
 <!DOCTYPE html>
@@ -288,11 +430,15 @@ foreach ($columns_to_filter as $col) {
             font-weight: 600;
             color: #495057;
         }
-        /* Right align price column for better readability */
+        /* Right align Price & MRP columns for better readability */
+        th:nth-last-child(3), td:nth-last-child(3),
         th:nth-last-child(2), td:nth-last-child(2) {
             text-align: right;
             font-weight: bold;
             color: #2c3e50;
+        }
+        td:nth-last-child(2) {
+            color: #0369a1;
         }
         tr:hover { 
             background-color: #f8f9fa; 
@@ -327,13 +473,46 @@ foreach ($columns_to_filter as $col) {
             margin: 10px auto; 
             padding: 18px 22px; 
             border: 1px solid #888; 
-            width: 92%; 
-            max-width: 620px; 
+            width: 95%; 
+            max-width: 920px; 
             max-height: calc(100vh - 32px);
             overflow-y: auto;
             box-sizing: border-box;
             border-radius: 6px; 
             box-shadow: 0 6px 20px rgba(0,0,0,0.22);
+        }
+        .edit-section-title {
+            margin: 12px 0 8px 0;
+            padding: 5px 10px;
+            background: #f1f5f9;
+            border-left: 4px solid #4CAF50;
+            font-size: 13px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+        .edit-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px 16px;
+        }
+        .edit-grid .form-group {
+            margin-bottom: 4px !important;
+        }
+        .edit-grid .form-group.full-span {
+            grid-column: 1 / -1;
+        }
+        .edit-grid .form-group.full-span label {
+            width: 17%;
+        }
+        .edit-grid .form-group.full-span input,
+        .edit-grid .form-group.full-span textarea {
+            width: 83%;
+        }
+        @media (max-width: 768px) {
+            .edit-grid { grid-template-columns: 1fr; }
+            .edit-grid .form-group.full-span label { width: 35%; }
+            .edit-grid .form-group.full-span input,
+            .edit-grid .form-group.full-span textarea { width: 65%; }
         }
         #editModal h2 {
             margin: 0 0 14px 0;
@@ -722,7 +901,7 @@ foreach ($columns_to_filter as $col) {
                 <div class="form-group">
                     <label for="search_term">Search:</label>
                     <input type="text" id="search_term" name="search_term" 
-                           value="<?php echo htmlspecialchars($search_term); ?>" 
+                           value="<?php echo h($search_term); ?>" 
                            placeholder="Enter search terms...">
                     <div class="search-info"> 
                     </div>
@@ -740,7 +919,7 @@ foreach ($columns_to_filter as $col) {
                                         <span class="selected-value" id="selected_<?php echo $col; ?>">
                                             <?php 
                                             if (isset($filters[$col]) && !empty($filters[$col])) {
-                                                echo htmlspecialchars($filters[$col]);
+                                                echo h($filters[$col]);
                                             } else {
                                                 echo 'All';
                                             }
@@ -759,9 +938,9 @@ foreach ($columns_to_filter as $col) {
                                                 <?php foreach ($unique_values[$col] as $row): ?>
                                                     <li>
                                                         <a href="#" 
-                                                           data-value="<?php echo htmlspecialchars($row[$col]); ?>"
+                                                           data-value="<?php echo h($row[$col]); ?>"
                                                            class="<?php echo (isset($filters[$col]) && $filters[$col] == $row[$col]) ? 'selected' : ''; ?>">
-                                                            <?php echo htmlspecialchars($row[$col]); ?>
+                                                            <?php echo h($row[$col]); ?>
                                                         </a>
                                                     </li>
                                                 <?php endforeach; ?>
@@ -772,7 +951,7 @@ foreach ($columns_to_filter as $col) {
                                 <input type="hidden" 
                                        name="filters[<?php echo $col; ?>]" 
                                        id="filter_value_<?php echo $col; ?>" 
-                                       value="<?php echo isset($filters[$col]) ? htmlspecialchars($filters[$col]) : ''; ?>">
+                                       value="<?php echo isset($filters[$col]) ? h($filters[$col]) : ''; ?>">
                             </div>
                         <?php endif; ?>
                     <?php endforeach; ?>
@@ -812,29 +991,31 @@ foreach ($columns_to_filter as $col) {
                             <th>Part Description</th>
                             <th>Size</th>
                             <th>Teeth</th>
-                            <th>Price</th> <!-- Added Price Header -->
+                            <th>Price</th>
+                            <th>MRP</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php foreach ($items as $item): ?>
-                            <tr id="row_<?php echo htmlspecialchars($item['item_code']); ?>">
-                                <td><?php echo htmlspecialchars($item['item_code']); ?></td>
-                                <td><?php echo htmlspecialchars($item['item_name']); ?></td>
-                                <td><?php echo htmlspecialchars($item['sku_hsn']); ?></td>
-                                <td><?php echo htmlspecialchars($item['item_for']); ?></td>
-                                <td><?php echo htmlspecialchars($item['model_description']); ?></td>
-                                <td class="description-cell" title="<?php echo htmlspecialchars($item['item_description']); ?>">
-                                    <?php echo htmlspecialchars($item['item_description']); ?>
+                            <tr id="row_<?php echo h($item['item_code']); ?>">
+                                <td><?php echo h($item['item_code']); ?></td>
+                                <td><?php echo h($item['item_name']); ?></td>
+                                <td><?php echo h($item['sku_hsn'] ?? ''); ?></td>
+                                <td><?php echo h($item['item_for'] ?? ''); ?></td>
+                                <td><?php echo h($item['model_description'] ?? ''); ?></td>
+                                <td class="description-cell" title="<?php echo h($item['item_description'] ?? ''); ?>">
+                                    <?php echo h($item['item_description'] ?? ''); ?>
                                 </td>
-                                <td class="description-cell" title="<?php echo htmlspecialchars($item['part_description']); ?>">
-                                    <?php echo htmlspecialchars($item['part_description']); ?>
+                                <td class="description-cell" title="<?php echo h($item['part_description'] ?? ''); ?>">
+                                    <?php echo h($item['part_description'] ?? ''); ?>
                                 </td>
-                                <td><?php echo htmlspecialchars($item['size']); ?></td>
-                                <td><?php echo htmlspecialchars($item['teeth']); ?></td>
-                                <td><?php echo htmlspecialchars($item['price']); ?></td> <!-- Added Price Cell -->
+                                <td><?php echo h($item['size'] ?? ''); ?></td>
+                                <td><?php echo h($item['teeth'] ?? ''); ?></td>
+                                <td><?php echo h($item['price'] ?? '0.00'); ?></td>
+                                <td><?php echo h($item['mrp'] ?? '0.00'); ?></td>
                                 <td>
-                                    <button class="edit-btn" data-item='<?php echo json_encode($item); ?>'>Edit</button>
+                                    <button class="edit-btn" data-item='<?php echo json_encode($item, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>'>Edit</button>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -891,60 +1072,175 @@ foreach ($columns_to_filter as $col) {
         <?php endif; ?>
     </div>
     
-    <!-- Edit Modal -->
+    <!-- Edit Modal (Full Add-Item Fields + MRP) -->
     <div id="editModal" class="modal">
         <div class="modal-content">
             <span class="close">&times;</span>
-            <h2>Edit Item</h2>
+            <h2>Edit Item Details</h2>
             <form method="post" id="editForm">
                 <input type="hidden" name="action" value="edit">
-                <input type="hidden" name="item_code" id="edit_item_code">
-                
-                <div class="form-group">
-                    <label for="edit_item_name">Item Name:</label>
-                    <input type="text" id="edit_item_name" name="item_name" required>
+                <input type="hidden" name="ajax" value="1">
+                <input type="hidden" name="id" id="edit_id">
+                <input type="hidden" name="orig_item_code" id="edit_orig_item_code">
+
+                <div class="edit-section-title">Basic &amp; Catalog Info</div>
+                <div class="edit-grid">
+                    <div class="form-group">
+                        <label for="edit_item_code">Item Code:</label>
+                        <input type="text" id="edit_item_code" name="item_code" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_item_name">Item Name *:</label>
+                        <input type="text" id="edit_item_name" name="item_name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_brand_id">Brand:</label>
+                        <select id="edit_brand_id" name="brand_id">
+                            <option value="">-Select-</option>
+                            <?php foreach ($brands_list as $b): ?>
+                            <option value="<?php echo (int)$b['id']; ?>"><?php echo h($b['brand_name']); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_category_id">Category:</label>
+                        <select id="edit_category_id" name="category_id">
+                            <option value="">-Select-</option>
+                            <?php foreach ($cats_list as $c): ?>
+                            <option value="<?php echo (int)$c['id']; ?>"><?php echo h($c['category_name']); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_segment_id">Product Segment:</label>
+                        <select id="edit_segment_id" name="segment_id">
+                            <option value="">-Select-</option>
+                            <?php foreach ($segs_list as $s): ?>
+                            <option value="<?php echo (int)$s['id']; ?>"><?php echo h($s['segment_name']); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_item_group">Item Group:</label>
+                        <select id="edit_item_group" name="item_group">
+                            <option value="Single">Single</option>
+                            <option value="Variants">Variants</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_unit_id">Unit:</label>
+                        <select id="edit_unit_id" name="unit_id">
+                            <option value="">-Select-</option>
+                            <?php foreach ($units_list as $u): ?>
+                            <option value="<?php echo (int)$u['id']; ?>"><?php echo h($u['unit_name']); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_sku">SKU:</label>
+                        <input type="text" id="edit_sku" name="sku">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_hsn">HSN:</label>
+                        <input type="text" id="edit_hsn" name="hsn">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_custom_barcode">Barcode:</label>
+                        <input type="text" id="edit_custom_barcode" name="custom_barcode">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_alert_qty">Alert Qty:</label>
+                        <input type="number" min="0" step="1" id="edit_alert_qty" name="alert_qty">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_seller_points">Seller Points:</label>
+                        <input type="number" step="0.01" id="edit_seller_points" name="seller_points">
+                    </div>
+                    <div class="form-group full-span">
+                        <label for="edit_description">Description:</label>
+                        <textarea id="edit_description" name="description"></textarea>
+                    </div>
                 </div>
-                
-                <div class="form-group">
-                    <label for="edit_sku_hsn">SKU HSN:</label>
-                    <input type="text" id="edit_sku_hsn" name="sku_hsn">
+
+                <div class="edit-section-title">Specification &amp; Vehicle Details</div>
+                <div class="edit-grid">
+                    <div class="form-group">
+                        <label for="edit_item_for">Item For:</label>
+                        <input type="text" id="edit_item_for" name="item_for">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_size">Size:</label>
+                        <input type="text" id="edit_size" name="size">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_teeth">Teeth:</label>
+                        <input type="text" id="edit_teeth" name="teeth">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_model_description">Model Description:</label>
+                        <textarea id="edit_model_description" name="model_description"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_item_description">Item Description:</label>
+                        <textarea id="edit_item_description" name="item_description"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_part_description">Part Description:</label>
+                        <textarea id="edit_part_description" name="part_description"></textarea>
+                    </div>
                 </div>
-                
-                <div class="form-group">
-                    <label for="edit_item_for">Item For:</label>
-                    <input type="text" id="edit_item_for" name="item_for">
+
+                <div class="edit-section-title">Discount, Tax &amp; Pricing</div>
+                <div class="edit-grid">
+                    <div class="form-group">
+                        <label for="edit_discount_type">Discount Type:</label>
+                        <select id="edit_discount_type" name="discount_type">
+                            <option value="Percentage">Percentage (%)</option>
+                            <option value="Fixed">Fixed</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_discount">Discount:</label>
+                        <input type="number" step="0.01" id="edit_discount" name="discount">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_price">Price (Excl. Tax):</label>
+                        <input type="number" step="0.01" id="edit_price" name="price">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_tax_id">Tax:</label>
+                        <select id="edit_tax_id" name="tax_id">
+                            <option value="" data-tax="0">-Select-</option>
+                            <?php foreach ($taxes_list as $t): ?>
+                            <option value="<?php echo (int)$t['id']; ?>" data-tax="<?php echo (float)$t['tax']; ?>"><?php echo h($t['tax_name']); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_tax_type">Tax Type:</label>
+                        <select id="edit_tax_type" name="tax_type">
+                            <option value="Inclusive">Inclusive</option>
+                            <option value="Exclusive">Exclusive</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_purchase_price">Purchase Price:</label>
+                        <input type="number" step="0.01" id="edit_purchase_price" name="purchase_price">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_profit_margin">Profit Margin (%):</label>
+                        <input type="number" step="0.01" id="edit_profit_margin" name="profit_margin">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_sales_price">Sales Price:</label>
+                        <input type="number" step="0.01" id="edit_sales_price" name="sales_price">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_mrp">MRP:</label>
+                        <input type="number" step="0.01" id="edit_mrp" name="mrp">
+                    </div>
                 </div>
-                
-                <div class="form-group">
-                    <label for="edit_model_description">Model Description:</label>
-                    <textarea id="edit_model_description" name="model_description"></textarea>
-                </div>
-                
-                <div class="form-group">
-                    <label for="edit_item_description">Item Description:</label>
-                    <textarea id="edit_item_description" name="item_description"></textarea>
-                </div>
-                
-                <div class="form-group">
-                    <label for="edit_part_description">Part Description:</label>
-                    <textarea id="edit_part_description" name="part_description"></textarea>
-                </div>
-                
-                <div class="form-group">
-                    <label for="edit_size">Size:</label>
-                    <input type="text" id="edit_size" name="size">
-                </div>
-                
-                <div class="form-group">
-                    <label for="edit_teeth">Teeth:</label>
-                    <input type="text" id="edit_teeth" name="teeth">
-                </div>
-                
-                <div class="form-group">
-                    <label for="edit_price">Price:</label> <!-- Added Price Input -->
-                    <input type="number" step="0.01" id="edit_price" name="price">
-                </div>
-                
+
                 <div class="btn-container">
                     <button type="submit" class="btn">Save Changes</button>
                     <div class="spinner" id="saveSpinner"></div>
@@ -1015,107 +1311,94 @@ foreach ($columns_to_filter as $col) {
                 }
             });
             
-            // Handle edit form submission with AJAX
+            // Handle edit form submission with JSON AJAX
             const editForm = document.getElementById('editForm');
             editForm.addEventListener('submit', function(e) {
                 e.preventDefault();
-                
-                // Show loading spinner
                 document.getElementById('saveSpinner').style.display = 'inline-block';
-                
-                // Create form data
                 const formData = new FormData(editForm);
-                
-                // Send AJAX request
+
                 fetch(window.location.href, {
                     method: 'POST',
                     body: formData
                 })
-                .then(response => response.text())
-                .then(data => {
-                    // Hide loading spinner
+                .then(response => response.json())
+                .then(res => {
                     document.getElementById('saveSpinner').style.display = 'none';
-                    
-                    // Parse response to check if update was successful
-                    // Since we're getting the full HTML back, we need to check for success message
-                    const parser = new DOMParser();
-                    const doc = parser.parseFromString(data, 'text/html');
-                    
-                    // Check for success message
-                    const successMsg = doc.querySelector('.msg.success');
-                    const errorMsg = doc.querySelector('.msg.error');
-                    
-                    if (successMsg) {
-                        // Update the table row with new data
-                        updateTableRow(formData);
-                        
-                        // Show success message
-                        showMessage(successMsg.textContent, 'success');
-                        
-                        // Close modal
+                    if (res && res.ok) {
+                        updateTableRow(res.item || formData);
+                        showMessage(res.message || 'Record updated successfully', 'success');
                         modal.style.display = 'none';
-                    } else if (errorMsg) {
-                        // Show error message
-                        showMessage(errorMsg.textContent, 'error');
                     } else {
-                        // Default success message
-                        showMessage('Record updated successfully', 'success');
-                        
-                        // Update the table row with new data
-                        updateTableRow(formData);
-                        
-                        // Close modal
-                        modal.style.display = 'none';
+                        showMessage((res && res.message) ? res.message : 'Error updating record', 'error');
                     }
                 })
                 .catch(error => {
-                    // Hide loading spinner
                     document.getElementById('saveSpinner').style.display = 'none';
-                    
-                    // Show error message
                     showMessage('Error updating record: ' + error.message, 'error');
                 });
             });
-        });
-        
-        function updateTableRow(formData) {
-            const itemCode = formData.get('item_code');
-            const row = document.getElementById('row_' + itemCode);
-            
-            if (row) {
-                // Update all cells with new data
-                row.cells[0].textContent = itemCode;
-                row.cells[1].textContent = formData.get('item_name');
-                row.cells[2].textContent = formData.get('sku_hsn');
-                row.cells[3].textContent = formData.get('item_for');
-                row.cells[4].textContent = formData.get('model_description');
-                row.cells[5].textContent = formData.get('item_description');
-                row.cells[5].title = formData.get('item_description');
-                row.cells[6].textContent = formData.get('part_description');
-                row.cells[6].title = formData.get('part_description');
-                row.cells[7].textContent = formData.get('size');
-                row.cells[8].textContent = formData.get('teeth');
-                row.cells[9].textContent = formData.get('price'); // Update price cell
-                
-                // Update the edit button's data attribute
-                const editBtn = row.querySelector('.edit-btn');
-                if (editBtn) {
-                    const updatedItem = {
-                        item_code: itemCode,
-                        item_name: formData.get('item_name'),
-                        sku_hsn: formData.get('sku_hsn'),
-                        item_for: formData.get('item_for'),
-                        model_description: formData.get('model_description'),
-                        item_description: formData.get('item_description'),
-                        part_description: formData.get('part_description'),
-                        size: formData.get('size'),
-                        teeth: formData.get('teeth'),
-                        price: formData.get('price') // Add price to object
-                    };
-                    editBtn.setAttribute('data-item', JSON.stringify(updatedItem));
+
+            // Live Purchase Price / Sales Price / Margin calculations matching Add Item
+            function calcEditPrices(trigger) {
+                const price = parseFloat(document.getElementById('edit_price').value) || 0;
+                const taxSel = document.getElementById('edit_tax_id');
+                const taxOpt = taxSel && taxSel.options[taxSel.selectedIndex];
+                const taxRate = taxOpt ? (parseFloat(taxOpt.getAttribute('data-tax')) || 0) : 0;
+                const taxType = document.getElementById('edit_tax_type').value;
+
+                if (trigger !== 'sales_price') {
+                    const purchasePrice = (taxType === 'Inclusive') ? price : (price + (price * taxRate) / 100);
+                    document.getElementById('edit_purchase_price').value = purchasePrice.toFixed(2);
+                    const margin = parseFloat(document.getElementById('edit_profit_margin').value) || 0;
+                    const salesPrice = price + (price * margin) / 100;
+                    document.getElementById('edit_sales_price').value = salesPrice.toFixed(2);
+                } else if (price > 0) {
+                    const salesPrice = parseFloat(document.getElementById('edit_sales_price').value) || 0;
+                    const margin = ((salesPrice - price) / price) * 100;
+                    document.getElementById('edit_profit_margin').value = margin.toFixed(2);
                 }
-                
-                // Highlight the updated row
+            }
+            document.getElementById('edit_price').addEventListener('input', () => calcEditPrices('price'));
+            document.getElementById('edit_tax_id').addEventListener('change', () => calcEditPrices('tax'));
+            document.getElementById('edit_tax_type').addEventListener('change', () => calcEditPrices('tax_type'));
+            document.getElementById('edit_profit_margin').addEventListener('input', () => calcEditPrices('margin'));
+            document.getElementById('edit_sales_price').addEventListener('input', () => calcEditPrices('sales_price'));
+        });
+
+        function formatNumStr(v) {
+            if (v === null || v === undefined || v === '') return '0.00';
+            const n = parseFloat(v);
+            return isNaN(n) ? String(v) : n.toFixed(4);
+        }
+
+        function updateTableRow(itemObj) {
+            const getV = (k) => (itemObj instanceof FormData) ? (itemObj.get(k) ?? '') : (itemObj[k] ?? '');
+            const origCode = getV('orig_item_code') || getV('item_code');
+            const newCode = getV('item_code') || origCode;
+            const row = document.getElementById('row_' + origCode) || document.getElementById('row_' + newCode);
+
+            if (row) {
+                row.id = 'row_' + newCode;
+                row.cells[0].textContent = newCode;
+                row.cells[1].textContent = getV('item_name');
+                row.cells[2].textContent = getV('sku') || getV('sku_hsn');
+                row.cells[3].textContent = getV('item_for');
+                row.cells[4].textContent = getV('model_description');
+                row.cells[5].textContent = getV('item_description');
+                row.cells[5].title = getV('item_description');
+                row.cells[6].textContent = getV('part_description');
+                row.cells[6].title = getV('part_description');
+                row.cells[7].textContent = getV('size');
+                row.cells[8].textContent = getV('teeth');
+                row.cells[9].textContent = formatNumStr(getV('price'));
+                row.cells[10].textContent = formatNumStr(getV('mrp'));
+
+                const editBtn = row.querySelector('.edit-btn');
+                if (editBtn && !(itemObj instanceof FormData)) {
+                    editBtn.setAttribute('data-item', JSON.stringify(itemObj));
+                }
+
                 row.style.backgroundColor = '#e8f5e9';
                 setTimeout(() => {
                     row.style.backgroundColor = '';
@@ -1146,16 +1429,40 @@ foreach ($columns_to_filter as $col) {
         function openEditModal(itemJson) {
             try {
                 const item = JSON.parse(itemJson);
-                document.getElementById('edit_item_code').value = item.item_code || '';
-                document.getElementById('edit_item_name').value = item.item_name || '';
-                document.getElementById('edit_sku_hsn').value = item.sku_hsn || '';
-                document.getElementById('edit_item_for').value = item.item_for || '';
-                document.getElementById('edit_model_description').value = item.model_description || '';
-                document.getElementById('edit_item_description').value = item.item_description || '';
-                document.getElementById('edit_part_description').value = item.part_description || '';
-                document.getElementById('edit_size').value = item.size || '';
-                document.getElementById('edit_teeth').value = item.teeth || '';
-                document.getElementById('edit_price').value = item.price || ''; // Set price value
+                const setVal = (id, val) => {
+                    const el = document.getElementById(id);
+                    if (el) el.value = (val !== null && val !== undefined) ? val : '';
+                };
+                setVal('edit_id', item.id || '');
+                setVal('edit_orig_item_code', item.item_code || '');
+                setVal('edit_item_code', item.item_code || '');
+                setVal('edit_item_name', item.item_name || '');
+                setVal('edit_brand_id', item.brand_id || '');
+                setVal('edit_category_id', item.category_id || '');
+                setVal('edit_segment_id', item.segment_id || '');
+                setVal('edit_item_group', item.item_group || 'Single');
+                setVal('edit_unit_id', item.unit_id || '');
+                setVal('edit_sku', item.sku || item.sku_hsn || '');
+                setVal('edit_hsn', item.hsn || '');
+                setVal('edit_custom_barcode', item.custom_barcode || '');
+                setVal('edit_alert_qty', item.alert_qty ?? '');
+                setVal('edit_seller_points', item.seller_points ?? '');
+                setVal('edit_description', item.description || '');
+                setVal('edit_item_for', item.item_for || '');
+                setVal('edit_size', item.size || '');
+                setVal('edit_teeth', item.teeth || '');
+                setVal('edit_model_description', item.model_description || '');
+                setVal('edit_item_description', item.item_description || '');
+                setVal('edit_part_description', item.part_description || '');
+                setVal('edit_discount_type', item.discount_type || 'Percentage');
+                setVal('edit_discount', item.discount ?? '');
+                setVal('edit_price', item.price ?? '');
+                setVal('edit_tax_id', item.tax_id || '');
+                setVal('edit_tax_type', item.tax_type || 'Exclusive');
+                setVal('edit_purchase_price', item.purchase_price ?? '');
+                setVal('edit_profit_margin', item.profit_margin ?? '');
+                setVal('edit_sales_price', item.sales_price ?? '');
+                setVal('edit_mrp', item.mrp ?? '');
                 modal.style.display = "block";
             } catch (e) {
                 console.error('Error parsing item data:', e);
