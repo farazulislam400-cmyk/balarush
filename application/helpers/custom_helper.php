@@ -35,6 +35,20 @@
   function store_demo_logo(){
     return 'uploads/no_logo/yourlogo.png';
   }
+  function get_invoice_logo($fallback = ''){
+    if (defined('FCPATH') && file_exists(FCPATH . 'uploads/store/bsh-invoice-logo.png')) {
+      return 'uploads/store/bsh-invoice-logo.png';
+    }
+    return !empty($fallback) ? $fallback : store_demo_logo();
+  }
+  function resolve_invoice_paper_size(){
+    $CI =& get_instance();
+    $paper = strtolower(trim((string)$CI->input->get('paper', true)));
+    if ($paper === 'half_a4' || $paper === 'half' || $paper === 'a5') {
+      return 'half_a4';
+    }
+    return 'a4';
+  }
   function get_site_logo(){
     $CI =& get_instance();
     return $CI->db->query("select logo from db_sitesettings")->row()->logo;

@@ -138,7 +138,7 @@
     $company_postcode	=$res1->postcode;
     $company_gst_no		=$res1->gst_no;//Goods and Service Tax Number (issued by govt.)
     $company_vat_number		=$res1->vat_no;//Goods and Service Tax Number (issued by govt.)
-    $store_logo=(!empty($res1->store_logo)) ? $res1->store_logo : store_demo_logo();
+    $store_logo=get_invoice_logo(!empty($res1->store_logo) ? $res1->store_logo : '');
     $store_website		=$res1->store_website;
     $mrp_column		=$res1->mrp_column;
     $previous_balance_bit	=$res1->previous_balance_bit;
@@ -150,7 +150,7 @@
 	<table width="95%" align="center">
 		<tr>
 			<td align="center" width="30%">
-				<img src="<?= base_url($store_logo);?>" width="30%" height="auto">
+				<img src="<?= base_url($store_logo);?>" style="width:92px;height:92px;object-fit:contain;border-radius:50%;">
 			</td>
 		</tr>
 		<tr>

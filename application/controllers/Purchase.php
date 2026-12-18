@@ -226,7 +226,13 @@ class Purchase extends MY_Controller {
 			$this->show_access_denied_page();
 		}
 		$data=$this->data;
-		$data=array_merge($data,array('purchase_id'=>$purchase_id));
+		$data=array_merge($data,array(
+			'purchase_id'  => $purchase_id,
+			'paper_size'   => resolve_invoice_paper_size(),
+			'is_pdf'       => false,
+			'pdf_url_a4'   => base_url('purchase/pdf/'.$purchase_id.'?paper=a4'),
+			'pdf_url_half' => base_url('purchase/pdf/'.$purchase_id.'?paper=half_a4'),
+		));
 		$data['page_title']=$this->lang->line('purchase_invoice');
 		$this->load->view('print-purchase-invoice-2',$data);
 	}
@@ -237,7 +243,11 @@ class Purchase extends MY_Controller {
 			$this->show_access_denied_page();
 		}
 		$data=$this->data;
-		$data=array_merge($data,array('purchase_id'=>$purchase_id));
+		$data=array_merge($data,array(
+			'purchase_id' => $purchase_id,
+			'paper_size'  => resolve_invoice_paper_size(),
+			'is_pdf'      => true,
+		));
 		$data['page_title']=$this->lang->line('purchase_invoice');
 		$this->load->view('print-purchase-invoice-2',$data);
 

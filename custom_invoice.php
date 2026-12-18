@@ -203,7 +203,7 @@ if (empty($sale['due_date']) || $sale['due_date'] == '0000-00-00') {
     <link rel='shortcut icon' href='./theme/images/bsh-favicon.ico?v=3' />
     <?php include __DIR__ . '/application/views/comman/preloader.php'; ?>
     <style id="dynamic-page-size">
-        @page { size: <?= ($paper_size === 'half_a4') ? '210mm 148.5mm; margin: 4mm 6mm;' : 'A4 portrait; margin: 0.2in;'; ?> }
+        @page { size: A4 portrait; margin: <?= ($paper_size === 'half_a4') ? '5mm 8mm' : '0.2in'; ?>; }
     </style>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -212,7 +212,7 @@ if (empty($sale['due_date']) || $sale['due_date'] == '0000-00-00') {
         
         /* Business Information Section */
         .business-info { display: flex; align-items: center; margin-bottom: 15px; }
-        .business-logo { width: 80px; margin-right: 15px; }
+        .business-logo { width: 105px; height: 105px; object-fit: contain; border-radius: 50%; margin-right: 15px; }
         .business-details h1 { font-size: 18px; font-weight: bold; margin-bottom: 5px; color: #333; }
         .business-details p { font-size: 11px; margin-bottom: 2px; color: #555; }
         
@@ -324,7 +324,7 @@ if (empty($sale['due_date']) || $sale['due_date'] == '0000-00-00') {
             border-bottom: 1.5px dashed #94a3b8;
         }
         body.paper-half-a4 .business-info { margin-bottom: 6px; }
-        body.paper-half-a4 .business-logo { width: 46px; margin-right: 10px; }
+        body.paper-half-a4 .business-logo { width: 82px; height: 82px; margin-right: 10px; }
         body.paper-half-a4 .business-details h1 { font-size: 14px; margin-bottom: 2px; }
         body.paper-half-a4 .business-details p { font-size: 9.5px; margin-bottom: 1px; }
         body.paper-half-a4 .invoice-billto-section { margin-bottom: 6px; }
@@ -429,7 +429,7 @@ if (empty($sale['due_date']) || $sale['due_date'] == '0000-00-00') {
         
         <!-- Business Information Section -->
         <div class="business-info">
-            <img src="./uploads/site/bsh-official-logo.png" alt="Logo" class="business-logo">
+            <img src="./uploads/store/bsh-invoice-logo.png" alt="Logo" class="business-logo">
             <div class="business-details">
                 <h1><?= $store['store_name'] ?></h1>
                 <p><?= $store['address'] ?></p>
@@ -726,7 +726,7 @@ if (empty($sale['due_date']) || $sale['due_date'] == '0000-00-00') {
             var styleEl = document.getElementById('dynamic-page-size');
             if (styleEl) {
                 styleEl.textContent = isHalf
-                    ? '@page { size: 210mm 148.5mm; margin: 4mm 6mm; }'
+                    ? '@page { size: A4 portrait; margin: 5mm 8mm; }'
                     : '@page { size: A4 portrait; margin: 0.2in; }';
             }
             var btnA4 = document.getElementById('ci_btn_a4');

@@ -78,7 +78,7 @@ body { margin: 5px; }
     $company_address=$res1->address;
     $company_gst_no=$res1->gst_no;
     $company_vat_no=$res1->vat_no;
-    $store_logo=(!empty($res1->store_logo)) ? $res1->store_logo : store_demo_logo();
+    $store_logo=get_invoice_logo(!empty($res1->store_logo) ? $res1->store_logo : '');
     $store_website=$res1->store_website;
     $bank_details=$res1->bank_details;
     $terms_and_conditions="";//$res1->sales_terms_and_conditions;
@@ -221,8 +221,8 @@ body { margin: 5px; }
           <table width="100%" height='100%' class="style_hidden fixed_table">
               <tr>
                 <!-- First Half -->
-                <td colspan="4">
-                  <img src="<?= base_url($store_logo);?>" width='100%' height='auto'>
+                <td colspan="4" style="vertical-align: middle; text-align: center;">
+                  <img src="<?= base_url($store_logo);?>" style="width:96px;height:96px;object-fit:contain;border-radius:50%;">
                 </td>
 
                 <td colspan="4">

@@ -184,7 +184,7 @@ $customer_delete_bit=$res3->delete_bit;
         </h4>
 
         <div style="display: flex; align-items: center;">
-            <img src="<?php echo base_url(get_site_logo()); ?>" alt="Company Image" style="width: 100px; height: 100px; object-fit: contain; margin-right: 15px;" />
+            <img src="<?php echo base_url(get_invoice_logo(get_site_logo())); ?>" alt="Company Image" style="width: 105px; height: 105px; object-fit: contain; border-radius: 50%; margin-right: 15px;" />
             <address style="flex: 1;">
                 <strong><?php echo  $store_name; ?></strong><br>
                 <?php echo  $company_address; ?>,<br>

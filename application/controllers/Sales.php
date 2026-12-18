@@ -374,12 +374,8 @@ class Sales extends MY_Controller {
         // Load HTML content
         $dompdf->loadHtml($html,'UTF-8');
         
-        // Paper size: Full A4 (595.28 x 841.89 pt) or Half A4 (210mm x 148.5mm = 595.28 x 420.94 pt)
-        if ($paper_size === 'half_a4') {
-            $dompdf->setPaper(array(0, 0, 595.28, 420.94));
-        } else {
-            $dompdf->setPaper('A4', 'portrait');/*landscape or portrait*/
-        }
+        // Paper size: always Portrait A4 so Half A4 prints upright on the top half
+        $dompdf->setPaper('A4', 'portrait');/*landscape or portrait*/
         
         // Render the HTML as PDF
         $dompdf->render();

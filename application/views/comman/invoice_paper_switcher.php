@@ -13,7 +13,7 @@ if ($part === 'head') :
   <?php if ($is_pdf) : ?>
   @page { margin: 8px 14px; }
   <?php else : ?>
-  @page { size: 210mm 148.5mm; margin: 4mm 6mm; }
+  @page { size: A4 portrait; margin: 5mm 8mm; }
   <?php endif; ?>
 <?php else : ?>
   <?php if ($is_pdf) : ?>
@@ -79,11 +79,7 @@ if ($part === 'head') :
   }
   @media screen {
     body.paper-full-a4 #mytable,
-    body.paper-full-a4 .invoice-sheet-wrap {
-      max-width: 210mm;
-      margin-left: auto;
-      margin-right: auto;
-    }
+    body.paper-full-a4 .invoice-sheet-wrap,
     body.paper-half-a4 #mytable,
     body.paper-half-a4 .invoice-sheet-wrap {
       max-width: 210mm;
@@ -99,11 +95,21 @@ if ($part === 'head') :
   #mytable, #mytable table {
     height: auto !important;
   }
-  body.paper-full-a4 thead img {
-    max-height: 78px !important;
-    width: auto !important;
+  /* Circular logo without red background, bigger and centered */
+  body.paper-full-a4 thead img,
+  body.paper-half-a4 thead img {
+    border-radius: 50%;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+    background: transparent !important;
   }
-  /* Half A4 (210mm x 148.5mm) Compact Dynamic Layout — no fixed height gap */
+  body.paper-full-a4 thead img {
+    width: 112px !important;
+    height: 112px !important;
+    max-height: 112px !important;
+  }
+  /* Half A4 (Portrait Top Half of A4) Compact Dynamic Layout */
   body.paper-half-a4 {
     font-size: 9.5px !important;
     margin: 4px 8px !important;
@@ -120,8 +126,9 @@ if ($part === 'head') :
     height: auto !important;
   }
   body.paper-half-a4 thead img {
-    max-height: 46px !important;
-    width: auto !important;
+    width: 86px !important;
+    height: 86px !important;
+    max-height: 86px !important;
   }
   body.paper-half-a4 span[style*="font-size: 25px"],
   body.paper-half-a4 span[style*="font-size:25px"] {
@@ -137,9 +144,11 @@ if ($part === 'head') :
   }
   @media print {
     .no-print, .inv-paper-toolbar { display: none !important; }
-    body.paper-half-a4 { margin: 0 !important; }
+    body.paper-half-a4, body.paper-full-a4 { margin: 0 !important; }
     body.paper-half-a4 #mytable,
-    body.paper-half-a4 .invoice-sheet-wrap {
+    body.paper-half-a4 .invoice-sheet-wrap,
+    body.paper-full-a4 #mytable,
+    body.paper-full-a4 .invoice-sheet-wrap {
       max-width: 100% !important;
       border-bottom: none !important;
     }
@@ -150,13 +159,13 @@ if ($part === 'head') :
   <div class="inv-pt-group">
     <span style="font-weight:700; color:#cbd5e1; margin-right:4px;">Paper Size:</span>
     <button type="button" id="btn_paper_a4" class="inv-pt-btn <?= ($paper_size === 'a4') ? 'active' : ''; ?>" onclick="setInvoicePaperSize('a4')">
-      Full A4 (210&times;297mm)
+      Full A4 (Portrait)
     </button>
     <button type="button" id="btn_paper_half" class="inv-pt-btn <?= ($paper_size === 'half_a4') ? 'active' : ''; ?>" onclick="setInvoicePaperSize('half_a4')">
-      Half A4 (অর্ধেক A4)
+      Half A4 (অর্ধেক A4 - Portrait)
     </button>
     <span id="inv_paper_hint" style="font-size:11px; color:#94a3b8; margin-left:6px;">
-      <?= ($paper_size === 'half_a4') ? 'Half A4 (210&times;148.5mm)' : 'Full A4 (210&times;297mm)'; ?>
+      <?= ($paper_size === 'half_a4') ? 'Half A4 (Portrait Top-Half)' : 'Full A4 (Portrait 210&times;297mm)'; ?>
     </span>
   </div>
   <div class="inv-pt-group">
@@ -187,7 +196,7 @@ function setInvoicePaperSize(size) {
   var styleEl = document.getElementById('dynamic-page-size');
   if (styleEl) {
     styleEl.textContent = isHalf
-      ? '@page { size: 210mm 148.5mm; margin: 4mm 6mm; }'
+      ? '@page { size: A4 portrait; margin: 5mm 8mm; }'
       : '@page { size: A4 portrait; margin: 6mm 10mm; }';
   }
 
@@ -197,7 +206,7 @@ function setInvoicePaperSize(size) {
   var pdfBtn = document.getElementById('btn_invoice_pdf_dl');
   if (btnA4) btnA4.classList.toggle('active', !isHalf);
   if (btnHalf) btnHalf.classList.toggle('active', isHalf);
-  if (hint) hint.textContent = isHalf ? 'Half A4 (210×148.5mm)' : 'Full A4 (210×297mm)';
+  if (hint) hint.textContent = isHalf ? 'Half A4 (Portrait Top-Half)' : 'Full A4 (Portrait 210×297mm)';
   if (pdfBtn) {
     pdfBtn.href = isHalf ? pdfBtn.getAttribute('data-half') : pdfBtn.getAttribute('data-a4');
   }

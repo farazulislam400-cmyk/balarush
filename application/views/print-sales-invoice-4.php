@@ -67,7 +67,7 @@ body { margin: 5px; }
    
     //Current Store Records
     $store_rec = get_store_details();
-    $store_logo=(!empty($store_rec->store_logo)) ? $store_rec->store_logo : store_demo_logo();
+    $store_logo=get_invoice_logo(!empty($store_rec->store_logo) ? $store_rec->store_logo : '');
 
     //Sales Records
     $sales_rec = get_sales_details($sales_id);
@@ -137,8 +137,8 @@ body { margin: 5px; }
           <table width="100%" height='100%' class="style_hidden fixed_table">
               <tr>
                 <!-- First Half -->
-                <td colspan="2">
-                  <img src="<?= base_url($store_logo);?>" width='100%'>
+                <td colspan="2" style="vertical-align: middle; text-align: center;">
+                  <img src="<?= base_url($store_logo);?>" style="width:96px;height:96px;object-fit:contain;border-radius:50%;">
                 </td>
 
                 <td colspan=5>

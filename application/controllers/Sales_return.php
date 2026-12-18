@@ -333,7 +333,13 @@ class Sales_return extends MY_Controller {
 			$this->show_access_denied_page();
 		}
 		$data=$this->data;
-		$data=array_merge($data,array('return_id'=>$return_id));
+		$data=array_merge($data,array(
+			'return_id'    => $return_id,
+			'paper_size'   => resolve_invoice_paper_size(),
+			'is_pdf'       => false,
+			'pdf_url_a4'   => base_url('sales_return/pdf/'.$return_id.'?paper=a4'),
+			'pdf_url_half' => base_url('sales_return/pdf/'.$return_id.'?paper=half_a4'),
+		));
 		$data['page_title']=$this->lang->line('return_invoice');
 		$this->load->view('print-sales-return-invoice-2',$data);
 		
@@ -359,7 +365,11 @@ class Sales_return extends MY_Controller {
 		
 		$data=$this->data;
 		$data['page_title']=$this->lang->line('sales_invoice');
-        $data=array_merge($data,array('return_id'=>$return_id));
+        $data=array_merge($data,array(
+			'return_id'  => $return_id,
+			'paper_size' => resolve_invoice_paper_size(),
+			'is_pdf'     => true,
+		));
       
 		$this->load->view('print-sales-return-invoice-2',$data);
        

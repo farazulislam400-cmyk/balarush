@@ -5,10 +5,13 @@
 <?php include"comman/code_css.php"; ?>
 <link rel='shortcut icon' href='<?php echo $theme_link; ?>images/bsh-favicon.ico?v=3' />
 
+<?php
+  $paper_size = (isset($paper_size) && $paper_size === 'half_a4') ? 'half_a4' : 'a4';
+  $is_pdf = !empty($is_pdf);
+  $pdf_url_a4 = isset($pdf_url_a4) ? $pdf_url_a4 : base_url('sales_return/pdf/'.$return_id.'?paper=a4');
+  $pdf_url_half = isset($pdf_url_half) ? $pdf_url_half : base_url('sales_return/pdf/'.$return_id.'?paper=half_a4');
+?>
 <style>
-@page {
-                margin: 10px 20px 10px 20px;
-            }
 table, th, td {
     border: 0.5pt solid #0070C0;
     border-collapse: collapse;   
@@ -46,7 +49,6 @@ body{
 .bg-sky{
   background-color: #E8F3FD;
 }
-@page { size: A5 margin: 5px; }
 body { margin: 5px; }
 
  #clockwise {
@@ -57,8 +59,10 @@ body { margin: 5px; }
        rotate: -90;
     }
 </style>
+<?php $this->load->view('comman/invoice_paper_switcher', array('part' => 'head', 'paper_size' => $paper_size, 'is_pdf' => $is_pdf, 'sales_id' => 0, 'pdf_url_a4' => $pdf_url_a4, 'pdf_url_half' => $pdf_url_half)); ?>
 </head>
-<body onload="window.print();"><!-- window.print() -->
+<body class="<?= ($paper_size === 'half_a4') ? 'paper-half-a4' : 'paper-full-a4'; ?>" <?= $is_pdf ? '' : 'onload="window.print();"'; ?>><!-- window.print() -->
+<?php $this->load->view('comman/invoice_paper_switcher', array('part' => 'toolbar', 'paper_size' => $paper_size, 'is_pdf' => $is_pdf, 'sales_id' => 0, 'pdf_url_a4' => $pdf_url_a4, 'pdf_url_half' => $pdf_url_half)); ?>
 <?php
     $q1=$this->db->query("select * from db_store where status=1 and id=".get_current_store_id());
     $res1=$q1->row();
@@ -72,7 +76,7 @@ body { margin: 5px; }
     $company_address=$res1->address;
     $company_gst_no=$res1->gst_no;
     $company_vat_no=$res1->vat_no;
-    $store_logo=(!empty($res1->store_logo)) ? $res1->store_logo : store_demo_logo();
+    $store_logo=get_invoice_logo(!empty($res1->store_logo) ? $res1->store_logo : '');
     $store_website=$res1->store_website;
     $bank_details=$res1->bank_details;
     $terms_and_conditions="";//$res1->sales_terms_and_conditions;
@@ -180,7 +184,7 @@ body { margin: 5px; }
       </center>
 </caption>
 
-<table autosize="1" style="overflow: wrap" id='mytable' align="center" width="100%" height='100%'  cellpadding="0" cellspacing="0"  >
+<table autosize="1" style="overflow: wrap" id='mytable' align="center" width="100%" height='auto'  cellpadding="0" cellspacing="0"  >
 <!-- <table align="center" width="100%" height='100%'   > -->
   
     <thead>
@@ -190,8 +194,8 @@ body { margin: 5px; }
           <table width="100%" height='100%' class="style_hidden fixed_table">
               <tr>
                 <!-- First Half -->
-                <td colspan="4">
-                  <img src="<?= base_url($store_logo);?>" width='100%' height='auto'>
+                <td colspan="4" style="vertical-align: middle; text-align: center;">
+                  <img src="<?= base_url($store_logo);?>" style="width:96px;height:96px;object-fit:contain;border-radius:50%;">
                 </td>
 
                 <td colspan="4">

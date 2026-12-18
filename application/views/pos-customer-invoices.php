@@ -129,8 +129,12 @@
       gap: 12px;
     }
     .inv-logo-wrap img {
-      max-height: 64px;
-      max-width: 110px;
+      width: 84px;
+      height: 84px;
+      max-height: 84px;
+      max-width: 84px;
+      border-radius: 50%;
+      object-fit: contain;
     }
     .inv-table {
       width: 100%;
@@ -351,9 +355,7 @@
 
         <div class="inv-header">
           <div class="inv-logo-wrap">
-            <?php if (!empty($store->store_logo)): ?>
-              <img src="<?= base_url($store->store_logo); ?>" alt="Logo">
-            <?php endif; ?>
+            <img src="<?= base_url(get_invoice_logo(!empty($store->store_logo) ? $store->store_logo : '')); ?>" alt="Logo">
             <div>
               <h3 style="margin:0 0 3px 0; font-weight:700; color:#0f172a;"><?= htmlspecialchars($store->store_name); ?></h3>
               <div style="font-size:11px; color:#475569; line-height:1.4;">
