@@ -1,7 +1,7 @@
 # Environment & secrets (never commit live DB credentials)
-env.php
-composer.json
-composer.lock
+/env.php
+/composer.json
+/composer.lock
 *.bak
 *.sql
 *.sql.gz
@@ -9,63 +9,63 @@ composer.lock
 *.gz
 
 # Legacy cPanel php ini files (incompatible with Hostinger LiteSpeed/Apache)
-.user.ini
-php.ini
-web.config
+/.user.ini
+/php.ini
+/web.config
 
 # Frontend dev dependencies (compiled output lives in theme/)
 **/node_modules/
 
-# Logs, caches, backups & archives
-_archive/
-bak/
-bel/
-tests/
-application/logs/*.php
-!application/logs/index.html
-application/cache/*
-!application/cache/index.html
-!application/cache/.htaccess
+# Logs, caches, backups & archives (root-anchored!)
+/_archive/
+/bak/
+/bel/
+/tests/
+/application/logs/*.php
+!/application/logs/index.html
+/application/cache/*
+!/application/cache/index.html
+!/application/cache/.htaccess
 
 # Uploaded user CSV imports (keep demo examples!)
-uploads/csv/customers/*
-!uploads/csv/customers/index.html
-uploads/csv/items/*
-!uploads/csv/items/index.html
-uploads/csv/purchase/*
-!uploads/csv/purchase/index.html
-uploads/db_backup/*
+/uploads/csv/customers/*
+!/uploads/csv/customers/index.html
+/uploads/csv/items/*
+!/uploads/csv/items/index.html
+/uploads/csv/purchase/*
+!/uploads/csv/purchase/index.html
+/uploads/db_backup/*
 
-# Unused legacy standalone root scripts with old hardcoded credentials (never deploy live)
-account.php
-adv1.php
-advsearch1.php
-billnote.php
-bkup.php
-cs_1.php
-edit_description.php
-excel.php
-exp.php
-expense.php
-Items.php
-marketing.php
-mkt.php
-mkt1.php
-obalance.php
-payment.php
-pdf.php
-pur.php
-replace.php
-saleana.php
-sales-date-fixed.php
-salexl.php
-search.php
-search1.php
-stock.php
-suggest.php
-tranjactions.php
-update_description.php
-barcode_test.png
+# Unused legacy standalone root scripts with old hardcoded credentials (root-anchored!)
+/account.php
+/adv1.php
+/advsearch1.php
+/billnote.php
+/bkup.php
+/cs_1.php
+/edit_description.php
+/excel.php
+/exp.php
+/expense.php
+/Items.php
+/marketing.php
+/mkt.php
+/mkt1.php
+/obalance.php
+/payment.php
+/pdf.php
+/pur.php
+/replace.php
+/saleana.php
+/sales-date-fixed.php
+/salexl.php
+/search.php
+/search1.php
+/stock.php
+/suggest.php
+/tranjactions.php
+/update_description.php
+/barcode_test.png
 
 # OS noise
 .DS_Store
