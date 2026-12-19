@@ -304,14 +304,11 @@ body { margin: 5px; }
       </th>
       </tr>
 
-      <tr>
-        <td colspan="16">&nbsp; </td>
-      </tr>
-      <tr class="bg-sky"><!-- Colspan 10 -->
-        <th colspan='2' class="text-center"><?= $this->lang->line('sl_no'); ?></th>
-        <th colspan='4' class="text-center" ><?= $this->lang->line('description_of_goods'); ?></th>
-        <th colspan='2' class="text-center"><?= $this->lang->line('hsn'); ?></th>
-        <th colspan='2' class="text-center"><?= $this->lang->line('unit_cost'); ?></th>
+      <tr class="bg-sky"><!-- Colspan 16 -->
+        <th colspan='1' class="text-center" style="width:4%;"><?= $this->lang->line('sl_no'); ?></th>
+        <th colspan='5' class="text-center" style="width:33%;"><?= $this->lang->line('description_of_goods'); ?></th>
+        <th colspan='2' class="text-center" style="width:10%;"><?= $this->lang->line('hsn'); ?></th>
+        <th colspan='2' class="text-center" style="width:11%;"><?= $this->lang->line('unit_cost'); ?></th>
         <th colspan='1' class="text-center"><?= $this->lang->line('qty'); ?></th>
         <th colspan='1' class="text-center"><?= $this->lang->line('tax'); ?></th>
         <th colspan='1' class="text-center"><?= $this->lang->line('tax_amt'); ?></th>
@@ -355,8 +352,8 @@ body { margin: 5px; }
 
                   
                   echo "<tr>";  
-                  echo "<td colspan='2' class='text-center'>".$i++."</td>";
-                  echo "<td colspan='4'>";
+                  echo "<td colspan='1' class='text-center'>".$i++."</td>";
+                  echo "<td colspan='5'>";
                   echo $res2->item_name;
                   echo (!empty($res2->description)) ? "<br><i>[".nl2br($res2->description)."]</i>" : '';
                   echo "</td>";

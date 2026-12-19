@@ -208,16 +208,16 @@ if (empty($sale['due_date']) || $sale['due_date'] == '0000-00-00') {
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Helvetica Neue', 'Helvetica', Arial, sans-serif; background-color: #f5f5f5; color: #333; line-height: .9; }
-        .invoice-container { max-width: 210mm; margin: 20px auto; background: white; box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); padding: 10mm; }
+        .invoice-container { max-width: 210mm; margin: 12px auto; background: white; box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); padding: 6mm 8mm; }
         
         /* Business Information Section */
-        .business-info { display: flex; align-items: center; margin-bottom: 15px; }
-        .business-logo { width: 105px; height: 105px; object-fit: contain; border-radius: 50%; margin-right: 15px; }
-        .business-details h1 { font-size: 18px; font-weight: bold; margin-bottom: 5px; color: #333; }
-        .business-details p { font-size: 11px; margin-bottom: 2px; color: #555; }
+        .business-info { display: flex; align-items: center; margin-bottom: 8px; }
+        .business-logo { width: 84px; height: 84px; object-fit: contain; border-radius: 50%; margin-right: 12px; }
+        .business-details h1 { font-size: 16px; font-weight: bold; margin-bottom: 3px; color: #333; }
+        .business-details p { font-size: 10px; margin-bottom: 1px; color: #555; }
         
         /* Invoice and Bill To Section */
-        .invoice-billto-section { display: flex; justify-content: space-between; margin-bottom: 15px; }
+        .invoice-billto-section { display: flex; justify-content: space-between; margin-bottom: 8px; }
         
         /* Bill To Section - Left */
         .bill-to { width: 48%; padding: 10px; border: 0px solid #ddd; border-radius: 5px; }
@@ -231,10 +231,10 @@ if (empty($sale['due_date']) || $sale['due_date'] == '0000-00-00') {
         .invoice-details div { margin-bottom: 2px; }
         .invoice-number { font-size: 14px; font-weight: bold; color: #333; }
         
-        /* Items Table */
-        .invoice-table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
-        .invoice-table th { background-color: #f8f9fa; font-weight: bold; text-align: left; padding: 6px; border: 1px solid #ddd; font-size: 10px; }
-        .invoice-table td { padding: 6px; border: 1px solid #ddd; font-size: 10px; }
+        /* Items Table (compact so 20+ items fit easily on 1 Portrait A4 page) */
+        .invoice-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+        .invoice-table th { background-color: #f8f9fa; font-weight: bold; text-align: left; padding: 3px 5px; border: 1px solid #ddd; font-size: 9.5px; line-height: 1.2; }
+        .invoice-table td { padding: 2.5px 5px; border: 1px solid #ddd; font-size: 9.5px; line-height: 1.2; }
         .invoice-table .text-right { text-align: right; }
         
         /* Discount Section */

@@ -105,9 +105,36 @@ if ($part === 'head') :
     background: transparent !important;
   }
   body.paper-full-a4 thead img {
-    width: 112px !important;
-    height: 112px !important;
-    max-height: 112px !important;
+    width: 82px !important;
+    height: 82px !important;
+    max-height: 82px !important;
+  }
+  /* Full A4 (210mm x 297mm) Portrait — comfortably fits 20+ items on 1 page */
+  body.paper-full-a4 {
+    font-size: 9.5px !important;
+    margin: 4px 8px !important;
+    line-height: 1.2 !important;
+  }
+  body.paper-full-a4 caption span {
+    font-size: 15px !important;
+  }
+  body.paper-full-a4 th,
+  body.paper-full-a4 td {
+    padding: 2px 4px !important;
+    font-size: 9.5px !important;
+    line-height: 1.2 !important;
+  }
+  body.paper-full-a4 span[style*="font-size: 25px"],
+  body.paper-full-a4 span[style*="font-size:25px"] {
+    font-size: 17px !important;
+  }
+  body.paper-full-a4 td[style*="height:50px"],
+  body.paper-full-a4 td[style*="height:80px"] {
+    height: 28px !important;
+  }
+  body.paper-full-a4 .amt-in-word,
+  body.paper-full-a4 .amt-in-word i {
+    font-size: 9px !important;
   }
   /* Half A4 (Portrait Top Half of A4) Compact Dynamic Layout */
   body.paper-half-a4 {

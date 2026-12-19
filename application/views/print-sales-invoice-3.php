@@ -384,20 +384,16 @@ body { margin: 5px; }
       </th>
       </tr>
 
-      <tr>
-        <td colspan="16">&nbsp; </td>
-      </tr>
-      <tr class="bg-sky"><!-- Colspan 10 -->
-        <th colspan='2' class="text-center"><?= $this->lang->line('sl_no'); ?></th>
-        <th colspan='4' class="text-center" ><?= $this->lang->line('description_of_goods'); ?></th>
-        <th colspan='2' class="text-center"><?= $this->lang->line('hsn'); ?></th>
-        <th colspan='2' class="text-center"><?= $this->lang->line('unit_cost'); ?></th>
-        <th colspan='1' class="text-center"><?= $this->lang->line('qty'); ?></th>
-        <th colspan='1' class="text-center"><?= $this->lang->line('tax'); ?></th>
-        <th colspan='1' class="text-center"><?= $this->lang->line('tax_amt'); ?></th>
-        <th colspan='1' class="text-center"><?= $this->lang->line('disc.'); ?></th>
-        <!-- <th colspan='2' class="text-center"><?= $this->lang->line('rate'); ?></th> -->
-        <th colspan='2' class="text-center"><?= $this->lang->line('amount'); ?></th>
+      <tr class="bg-sky"><!-- Colspan 16 -->
+        <th colspan='1' class="text-center" style="width:4%;"><?= $this->lang->line('sl_no'); ?></th>
+        <th colspan='5' class="text-center" style="width:33%;"><?= $this->lang->line('description_of_goods'); ?></th>
+        <th colspan='2' class="text-center" style="width:10%;"><?= $this->lang->line('hsn'); ?></th>
+        <th colspan='2' class="text-center" style="width:11%;"><?= $this->lang->line('unit_cost'); ?></th>
+        <th colspan='1' class="text-center" style="width:6%;"><?= $this->lang->line('qty'); ?></th>
+        <th colspan='1' class="text-center" style="width:7%;"><?= $this->lang->line('tax'); ?></th>
+        <th colspan='1' class="text-center" style="width:8%;"><?= $this->lang->line('tax_amt'); ?></th>
+        <th colspan='1' class="text-center" style="width:7%;"><?= $this->lang->line('disc.'); ?></th>
+        <th colspan='2' class="text-center" style="width:14%;"><?= $this->lang->line('amount'); ?></th>
       </tr>
   </thead>
 
@@ -447,8 +443,8 @@ body { margin: 5px; }
                   $tot_price = $price_per_unit * $res2->sales_qty;
 
                   echo "<tr>";  
-                  echo "<td colspan='2' class='text-center'>".$i++."</td>";
-                  echo "<td colspan='4'>";
+                  echo "<td colspan='1' class='text-center'>".$i++."</td>";
+                  echo "<td colspan='5'>";
                   echo $res2->item_name;
                   echo (!empty($res2->description)) ? "<br><i>[".nl2br($res2->description)."]</i>" : '';
                   $eff_id = !empty($res2->item_date) ? $res2->item_date : $sales_date;
