@@ -255,7 +255,7 @@ th, td {
 <tfoot>
   <tr>
     <td colspan="5" style="text-align: center;font-weight: bold;"><?= $this->lang->line('total'); ?></td>
-    <td colspan="1" style="font-weight: bold;"><?= number_format($tot_qty,2); ?></td>
+    <td colspan="1" style="font-weight: bold;"><?= format_qty($tot_qty); ?></td>
     <!-- <td colspan="1" style="">-</td>
     <td colspan="1" style="text-align: right;" ><b><?php echo number_format(($tot_tax_amt),2,'.',''); ?></b></td>
     <td colspan="1" style="">-</td>

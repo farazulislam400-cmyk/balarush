@@ -187,13 +187,20 @@ $(document).ready(function () { setTimeout(function() {$( ".alert-dismissable" )
 <script type="text/javascript">
   function to_Fixed(res=0){
       var decimals = <?=decimals()?>;
-        return (isNaN(parseFloat(res))) ? parseFloat(0).toFixed(decimals) : parseFloat(res).toFixed(decimals); 
+      var val = (isNaN(parseFloat(res))) ? 0 : parseFloat(res);
+      var out = val.toFixed(decimals).replace(/\.0+$/, '');
+      return (out === '-0') ? '0' : out;
       }
 </script>
 <script type="text/javascript">
   function format_qty(res=0){
       var decimals = <?=qty_decimal()?>;
-        return (isNaN(parseFloat(res))) ? parseFloat(0).toFixed(decimals) : parseFloat(res).toFixed(decimals); 
+      var val = (isNaN(parseFloat(res))) ? 0 : parseFloat(res);
+      var out = val.toFixed(decimals);
+      if (out.indexOf('.') !== -1) {
+        out = out.replace(/\.?0+$/, '');
+      }
+      return (out === '-0') ? '0' : out;
       }
 </script>
 <script type="text/javascript">

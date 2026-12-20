@@ -81,8 +81,19 @@
     return $CI->session->userdata('decimals');
   }
 
+  function trim_trailing_zero_decimals($formatted){
+    $formatted = (string)$formatted;
+    if (strpos($formatted, '.') !== false) {
+      $formatted = preg_replace('/\.0+$/', '', $formatted);
+    }
+    return ($formatted === '-0') ? '0' : $formatted;
+  }
+
   function store_number_format($value=0,$comma=true){
-    return ($comma) ? number_format($value,decimals()) : number_format($value,decimals(),".","");
+    $num = (float)$value;
+    $dec = (int)decimals();
+    $out = ($comma) ? number_format($num,$dec) : number_format($num,$dec,".","");
+    return trim_trailing_zero_decimals($out);
   }
 
   function qty_decimal(){
@@ -91,7 +102,11 @@
   }
 
   function format_qty($value){
-    return number_format($value,qty_decimal(),".","");
+    $out = number_format((float)$value,(int)qty_decimal(),".","");
+    if (strpos($out, '.') !== false) {
+      $out = rtrim(rtrim($out, '0'), '.');
+    }
+    return ($out === '-0') ? '0' : $out;
   }
 
   function system_fromatted_date($date=''){

@@ -185,7 +185,7 @@
 			                  echo "<td style='padding-left: 2px; padding-right: 2px;' valign='top'>".++$i."</td>";
 			                  echo "<td colspan=3 style='padding-left: 2px; padding-right: 2px;'>".$res2->payment_type."</td>";
 			                  
-			                  echo "<td style='text-align: right;padding-left: 2px; padding-right: 2px;'>".number_format(($res2->payment),2,'.','')."</td>";
+			                  echo "<td style='text-align: right;padding-left: 2px; padding-right: 2px;'>".store_number_format($res2->payment, false)."</td>";
 			                  echo "</tr>";  
 			              }
 			              ?>

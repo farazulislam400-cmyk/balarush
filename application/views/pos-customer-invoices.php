@@ -233,7 +233,7 @@
       <div class="cust-badge">Invoices: <b><?= $inv_count; ?></b></div>
       <?php if (empty($is_walk_in)): ?>
         <div class="cust-badge" style="background: <?= $live_due > 0 ? 'rgba(220,38,38,0.85)' : 'rgba(5,150,105,0.85)'; ?>;">
-          Live Customer Due: <b><?= $CI->currency(number_format($live_due, 2)); ?></b>
+          Live Customer Due: <b><?= $CI->currency(store_number_format($live_due)); ?></b>
         </div>
       <?php endif; ?>
     </div>
@@ -252,7 +252,7 @@
               $sel   = ((int)$inv->id === (int)$active_id) ? 'selected' : '';
             ?>
             <option value="<?= $u_url; ?>" <?= $sel; ?>>
-              #<?= htmlspecialchars($inv->sales_code); ?> &mdash; <?= show_date($inv->sales_date); ?> | Net: <?= number_format($net_i, 2); ?>
+              #<?= htmlspecialchars($inv->sales_code); ?> &mdash; <?= show_date($inv->sales_date); ?> | Net: <?= store_number_format($net_i); ?>
             </option>
           <?php endforeach; ?>
         </select>
@@ -305,18 +305,18 @@
                 <span style="font-size:11px; color:#64748b;"><?= show_date($inv->sales_date); ?></span>
               </div>
               <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; margin-top:3px;">
-                <span>Net: <b><?= number_format($net_val, 2); ?></b></span>
+                <span>Net: <b><?= store_number_format($net_val); ?></b></span>
                 <?php if ($ret_credit > 0.009): ?>
-                  <span class="label label-warning">Refund Due: <?= number_format($ret_credit, 2); ?></span>
+                  <span class="label label-warning">Refund Due: <?= store_number_format($ret_credit); ?></span>
                 <?php elseif ($due_val > 0.009): ?>
-                  <span class="label label-danger">Due: <?= number_format($due_val, 2); ?></span>
+                  <span class="label label-danger">Due: <?= store_number_format($due_val); ?></span>
                 <?php else: ?>
                   <span class="label label-success">Paid</span>
                 <?php endif; ?>
               </div>
               <?php if ((float)$inv->ret_total > 0): ?>
                 <div style="font-size:10px; color:#b91c1c; margin-top:2px;">
-                  Returned: -<?= number_format((float)$inv->ret_total, 2); ?>
+                  Returned: -<?= store_number_format((float)$inv->ret_total); ?>
                   <?php if (!empty($inv->updated_date)): ?> | Updated <?= show_date($inv->updated_date); ?><?php endif; ?>
                 </div>
               <?php endif; ?>
