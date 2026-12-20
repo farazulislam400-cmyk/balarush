@@ -192,8 +192,6 @@ $customer_delete_bit=$res3->delete_bit;
                 <?= $this->lang->line('phone'); ?>: <?php echo  $company_phone; ?>,<br>
                 <?= $this->lang->line('mobile'); ?>: <?php echo  $company_mobile; ?><br>
                 <?php echo (!empty(trim($company_email))) ? $this->lang->line('email').": ".$company_email."<br>" : '';?>
-                <?php echo (!empty(trim($company_gst_no)) && gst_number()) ? $this->lang->line('gst_number').": ".$company_gst_no."<br>" : '';?>
-                <?php echo (!empty(trim($company_vat_no)) && vat_number()) ? $this->lang->line('vat_number').": ".$company_vat_no."<br>" : '';?>
                 <?php echo (!empty(trim($company_pan_no)) && pan_number()) ? $this->lang->line('pan_number').": ".$company_pan_no."<br>" : '';?>
             </address>
         </div>
@@ -258,12 +256,7 @@ $customer_delete_bit=$res3->delete_bit;
           <address>
             <strong><?php echo  $customer_name; ?></strong><br>
             <?php 
-              echo $this->lang->line('address') .":".$shipping_address;
-              echo "<br>".$this->lang->line('country') .":".$shipping_country;
-              echo "<br>".$this->lang->line('state') .":".$shipping_state;
-              echo "<br>".$this->lang->line('city') .":".$shipping_city;
-              echo "<br>".$this->lang->line('postcode') .":".$shipping_postcode;
-
+              echo (!empty(trim((string)$shipping_address))) ? $this->lang->line('address') .":".$shipping_address : '';
             ?>
             <br>
            

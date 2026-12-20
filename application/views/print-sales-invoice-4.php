@@ -149,8 +149,6 @@ body { margin: 5px; }
                    <!--  <?php echo $store_rec->country; ?><br/> -->
                     
                     <?php echo (!empty(trim($store_rec->email))) ? $this->lang->line('email')." : ".$store_rec->email."<br>" : '';?>
-                    <?php echo (!empty(trim($store_rec->gst_no))) ? $this->lang->line('gst_number')." : ".$store_rec->gst_no."<br>" : '';?>
-                    <!-- <?php echo (!empty(trim($store_rec->vat_no))) ? $this->lang->line('tax_number')." : ".$store_rec->vat_no."<br>" : '';?> -->
                   </span>
                 </td>
 
@@ -245,12 +243,7 @@ body { margin: 5px; }
                       <?php echo $this->lang->line('name')." : ".$customer_rec->customer_name; ?><br/>
                         
                        <?php 
-                                    echo $this->lang->line('address') .":".$shipping_address;
-                                    echo "<br>".$this->lang->line('country') .":".$shipping_country;
-                                    echo ", ".$this->lang->line('state') .":".$shipping_state;
-                                    echo "<br>".$this->lang->line('city') .":".$shipping_city;
-                                    echo ", ".$this->lang->line('postcode') .":".$shipping_postcode;
-
+                                    echo (!empty(trim((string)$shipping_address))) ? $this->lang->line('address') .":".$shipping_address : '';
                                   ?>
                   </span>
                 </td>

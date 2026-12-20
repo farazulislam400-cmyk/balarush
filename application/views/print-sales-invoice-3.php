@@ -233,8 +233,6 @@ body { margin: 5px; }
                    
                     
                     <?php echo (!empty(trim($company_email))) ? $this->lang->line('email').": ".$company_email."<br>" : '';?>
-                    <?php echo (!empty(trim($company_gst_no))) ? $this->lang->line('gst_number').": ".$company_gst_no."<br>" : '';?>
-                    <?php echo (!empty(trim($company_vat_no))) ? $this->lang->line('tax_number').": ".$company_vat_no."<br>" : '';?>
                   </span>
                 </td>
 
@@ -364,12 +362,7 @@ body { margin: 5px; }
                                 <?php echo (!empty(trim($customer_mobile))) ? $this->lang->line('mobile').": ".$customer_mobile."<br>" : '';?>
                                
                                <?php 
-                                    echo $this->lang->line('address') .":".$shipping_address;
-                                    echo "<br>".$this->lang->line('country') .":".$shipping_country;
-                                    echo ", ".$this->lang->line('state') .":".$shipping_state;
-                                    echo "<br>".$this->lang->line('city') .":".$shipping_city;
-                                    echo ", ".$this->lang->line('postcode') .":".$shipping_postcode;
-
+                                    echo (!empty(trim((string)$shipping_address))) ? $this->lang->line('address') .":".$shipping_address : '';
                                   ?>
 
                           </span>

@@ -161,8 +161,6 @@
 		            <?= $company_city; ?>
 		            <?php echo (!empty(trim($company_postcode))) ? "-".$company_postcode : '';?>
 		            <br>
-		            <?php echo (!empty(trim($company_gst_no)) && gst_number()) ? $this->lang->line('gst_number').": ".$company_gst_no."<br>" : '';?>
-		            <?php echo (!empty(trim($company_vat_number)) && vat_number()) ? $this->lang->line('vat_number').": ".$company_vat_number."<br>" : '';?>
 		            <?php if(!empty(trim($company_mobile))) 
 		            		{ 
 		            			echo $this->lang->line('phone').": ".$company_mobile;
