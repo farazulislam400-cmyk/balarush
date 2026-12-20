@@ -381,7 +381,7 @@ body { margin: 5px; }
         <th colspan='1' class="text-center" style="width:4%;"><?= $this->lang->line('sl_no'); ?></th>
         <th colspan='6' class="text-center" style="width:41%;"><?= $this->lang->line('description_of_goods'); ?></th>
         <th colspan='2' class="text-center" style="width:10%;"><?= $this->lang->line('hsn'); ?></th>
-        <th colspan='2' class="text-center" style="width:11%;"><?= $this->lang->line('unit_cost'); ?></th>
+        <th colspan='2' class="text-center" style="width:11%;"><?= $this->lang->line('unit_price'); ?></th>
         <th colspan='1' class="text-center" style="width:6%;"><?= $this->lang->line('qty'); ?></th>
         <th colspan='1' class="text-center" style="width:7%;"><?= $this->lang->line('tax'); ?></th>
         <th colspan='1' class="text-center" style="width:7%;"><?= $this->lang->line('disc.'); ?></th>
