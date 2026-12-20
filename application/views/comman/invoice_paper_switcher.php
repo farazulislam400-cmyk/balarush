@@ -125,8 +125,14 @@ if ($part === 'head') :
     line-height: 1.2 !important;
   }
   body.paper-full-a4 span[style*="font-size: 25px"],
-  body.paper-full-a4 span[style*="font-size:25px"] {
+  body.paper-full-a4 span[style*="font-size:25px"],
+  body.paper-full-a4 .inv-store-name {
     font-size: 17px !important;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  body.paper-full-a4 .inv-store-info-td {
+    padding-left: 6px !important;
   }
   body.paper-full-a4 td[style*="height:50px"],
   body.paper-full-a4 td[style*="height:80px"] {
@@ -158,8 +164,14 @@ if ($part === 'head') :
     max-height: 86px !important;
   }
   body.paper-half-a4 span[style*="font-size: 25px"],
-  body.paper-half-a4 span[style*="font-size:25px"] {
+  body.paper-half-a4 span[style*="font-size:25px"],
+  body.paper-half-a4 .inv-store-name {
     font-size: 16px !important;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  body.paper-half-a4 .inv-store-info-td {
+    padding-left: 6px !important;
   }
   body.paper-half-a4 td[style*="height:50px"],
   body.paper-half-a4 td[style*="height:80px"] {

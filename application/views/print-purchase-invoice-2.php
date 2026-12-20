@@ -164,12 +164,12 @@ body { margin: 5px; }
           <table width="100%" height='100%' class="style_hidden fixed_table">
               <tr>
                 <!-- First Half -->
-                <td colspan="4" style="vertical-align: middle; text-align: center;">
+                <td colspan="3" style="vertical-align: middle; text-align: center;">
                   <img src="<?= base_url($store_logo);?>" style="width:96px;height:96px;object-fit:contain;border-radius:50%;">
                 </td>
 
-                <td colspan="4">
-                  <b><?php echo $store_name; ?></b><br/>
+                <td colspan="5" class="inv-store-info-td">
+                  <b class="inv-store-name"><?php echo $store_name; ?></b><br/>
                   <span style="font-size: 10px;">
                     <?php echo $company_address; ?><br/>
                     <?php echo $this->lang->line('mob.').":".$company_mobile; ?><br/>
@@ -267,15 +267,14 @@ body { margin: 5px; }
 
       <tr class="bg-sky"><!-- Colspan 16 -->
         <th colspan='1' class="text-center" style="width:4%;"><?= $this->lang->line('sl_no'); ?></th>
-        <th colspan='5' class="text-center" style="width:33%;"><?= $this->lang->line('description_of_goods'); ?></th>
+        <th colspan='6' class="text-center" style="width:41%;"><?= $this->lang->line('description_of_goods'); ?></th>
         <th colspan='2' class="text-center" style="width:10%;"><?= $this->lang->line('hsn'); ?></th>
         <th colspan='2' class="text-center" style="width:11%;"><?= $this->lang->line('unit_cost'); ?></th>
-        <th colspan='1' class="text-center"><?= $this->lang->line('qty'); ?></th>
-        <th colspan='1' class="text-center"><?= $this->lang->line('tax'); ?></th>
-        <th colspan='1' class="text-center"><?= $this->lang->line('tax_amt'); ?></th>
-        <th colspan='1' class="text-center"><?= $this->lang->line('disc.'); ?></th>
+        <th colspan='1' class="text-center" style="width:6%;"><?= $this->lang->line('qty'); ?></th>
+        <th colspan='1' class="text-center" style="width:7%;"><?= $this->lang->line('tax'); ?></th>
+        <th colspan='1' class="text-center" style="width:7%;"><?= $this->lang->line('disc.'); ?></th>
         <!-- <th colspan='2' class="text-center"><?= $this->lang->line('rate'); ?></th> -->
-        <th colspan='2' class="text-center"><?= $this->lang->line('amount'); ?></th>
+        <th colspan='2' class="text-center" style="width:14%;"><?= $this->lang->line('amount'); ?></th>
       </tr>
   </thead>
 
@@ -317,7 +316,7 @@ body { margin: 5px; }
                   
                   echo "<tr>";  
                   echo "<td colspan='1' class='text-center'>".$i++."</td>";
-                  echo "<td colspan='5'>";
+                  echo "<td colspan='6'>";
                   echo $res2->item_name;
                   echo (!empty($res2->description)) ? "<br><i>[".nl2br($res2->description)."]</i>" : '';
                   echo "</td>";
@@ -326,7 +325,6 @@ body { margin: 5px; }
                   
                   echo "<td class='text-center'>".format_qty($res2->purchase_qty)."</td>";
                   echo "<td colspan='1' class='text-right'>".store_number_format($res2->tax)."%</td>";
-                  echo "<td style='text-align: right;'>".store_number_format($res2->tax_amt)."</td>";
                   //echo "<td style='text-align: right;'>".$discount."</td>";
                   echo "<td style='text-align: right;'>".store_number_format($discount_amt)."</td>";
  
@@ -354,11 +352,10 @@ body { margin: 5px; }
  
 
   <tr class="bg-sky">
-    <td colspan="8" class='text-center text-bold'><?= $this->lang->line('total'); ?></td>
+    <td colspan="9" class='text-center text-bold'><?= $this->lang->line('total'); ?></td>
     <td colspan="2" class='text-right' ><b><?php echo store_number_format($tot_purchase_price); ?></b></td>
     <td colspan="1" class='text-bold text-center'><?=format_qty($tot_qty); ?></td>
     <td colspan="1" class='text-bold text-center'></td>
-    <td colspan="1" class='text-right' ><b><?php echo store_number_format($tot_tax_amt); ?></b></td>
     <td colspan="1" class='text-right' ><b><?php echo store_number_format($tot_discount_amt); ?></b></td>
     <td colspan="2" class='text-right' ><b><?php echo store_number_format($tot_total_cost); ?></b></td>
   </tr>
